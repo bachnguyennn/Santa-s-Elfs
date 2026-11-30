@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { IllustratedAction } from "@/components/workshop/illustrated-action";
 import Image from "next/image";
+import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/ui/page-shell";
 import { WorkshopEntranceLink } from "@/components/workshop/door-entry";
-import { VillageRoute } from "@/components/workshop/village-route";
-import { WorkshopScene } from "@/components/workshop/workshop-hero";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -51,10 +50,9 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ───────── The notice on the Workshop door ───────── */}
-        <section aria-labelledby="how-title" className="bg-parchment">
+        <section aria-labelledby="how-title" className="bg-cream-50">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-8 sm:py-20 lg:grid-cols-2 lg:gap-12">
-            <div className="rounded-lg border border-paper-line bg-cream-50 p-6 shadow-[var(--shadow-paper)] sm:p-8">
+            <div className="min-w-0 py-2 lg:pr-6">
               <h2 id="how-title" className="font-display text-[clamp(2.25rem,5vw,3.25rem)] leading-[0.95] font-bold text-oxblood">
                 How it works
               </h2>
@@ -77,7 +75,7 @@ export default function Home() {
               </ol>
               <WorkshopEntranceLink className={cn(buttonVariants({ variant: "primary" }), "mt-4 w-full sm:w-auto")}>Start a group</WorkshopEntranceLink>
             </div>
-            <div className="rounded-lg bg-teal-wash p-6 text-ink sm:p-8">
+            <div className="min-w-0 border-t border-paper-line pt-8 text-ink lg:border-t-0 lg:border-l lg:pt-2 lg:pl-12">
               <h2 className="font-display text-[clamp(2.25rem,5vw,3.25rem)] leading-[0.95] font-bold text-teal-deep">How we keep it private</h2>
               <ul className="mt-5 divide-y divide-teal/20">
                 {RULES.map((r) => (
@@ -91,17 +89,23 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ───────── Then the village: where everything lives ───────── */}
-        <WorkshopScene className="mx-auto w-full max-w-5xl" />
-        <VillageRoute
-          heading="Follow the ribbon"
-          intro={
-            <p>
-              Organizers start in the Workshop, and the Post Office resends lost links. Once you’re in a group, your envelope, letters and
-              wishlist are on your own street.
-            </p>
-          }
-        />
+        <section aria-labelledby="return-title" className="border-t border-teal/20 bg-teal-wash">
+          <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-12 sm:grid-cols-[12rem_1fr] sm:gap-12 sm:px-8 sm:py-16">
+            <Image src="/art/ClosedEnv.webp" alt="" width={224} height={150} unoptimized
+              className="h-24 w-auto -rotate-6 object-contain sm:h-auto sm:w-full" />
+            <div>
+              <h2 id="return-title" className="font-display text-4xl leading-none font-bold text-teal-deep sm:text-5xl">
+                Already in an exchange?
+              </h2>
+              <p className="mt-3 max-w-[46ch] leading-relaxed text-ink">
+                Your private link takes you back to your exchange. Lost the email? We can send you a fresh link.
+              </p>
+              <Link href="/recover" className={cn(buttonVariants({ variant: "primary" }), "mt-5")}>
+                Recover my link
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
       <SiteFooter showHome={false} />
     </div>

@@ -1,17 +1,20 @@
 import { createGroup, email, expect, joinApi, test } from "./helpers";
 
-test("the frosted window is reachable at each size and reveals its scene with reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("the homepage closes with the postal recovery section at each layout size", async ({ page }) => {
   await page.goto("/");
-  const glass = page.getByRole("button", { name: "Peek through the frosted Workshop window" });
+  const section = page.getByRole("region", { name: "Already in an exchange?" });
   for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await glass.click();
-    await expect(glass).toHaveAttribute("aria-pressed", "true");
-    await expect(glass.getByRole("status")).toContainText("skis");
-    await glass.press("Space");
-    await expect(glass).toHaveAttribute("aria-pressed", "false");
+    await section.scrollIntoViewIfNeeded();
+    await expect(section.locator("img")).toHaveAttribute("src", "/art/ClosedEnv.webp");
+    await expect(page.locator('img[data-art="workshop-plate"], img[data-art="village-street"]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await section.screenshot({ path: test.info().outputPath(`postal-footer-${width}.png`) });
   }
+  const link = section.getByRole("link", { name: "Recover my link" });
+  await link.focus();
+  await link.press("Enter");
+  await expect(page).toHaveURL(/\/recover$/);
 });
 
 test("invite copy and the workbench lamp follow real action states", async ({ context, page }) => {
@@ -29,10 +32,11 @@ test("invite copy and the workbench lamp follow real action states", async ({ co
   await expect(page.getByRole("link", { name: "Draw names", exact: true }).filter({ has: page.locator("svg.lucide-lamp-desk") }).first()).toHaveClass(/workbench-lamp/);
 });
 
-test("@mobile arrows carry the elf to every house and back without leaving the village", async ({ page }) => {
+test("@mobile arrows carry the elf to every house and back without leaving the village", async ({ page, context }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  const group = await createGroup(context, { organizerParticipates: true });
+  await page.goto(`/p/${group.organizerParticipantId}`);
   const nav = page.getByRole("group", { name: "Explore village houses" });
   const next = nav.getByRole("button", { name: "Next house" });
   const previous = nav.getByRole("button", { name: "Previous house" });
