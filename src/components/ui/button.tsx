@@ -40,7 +40,7 @@ export const buttonVariants = cva(
         danger: "border-2 border-cherry bg-cream-50 text-cherry hover:bg-cherry-wash",
         // Outside, on oxblood: cream on wine.
         light:
-          "bg-buttercream text-oxblood shadow-[0_2px_0_#d9c49b,0_10px_20px_-12px_rgb(0_0_0/0.6)] hover:bg-[#fff6df] active:shadow-none",
+          "bg-buttercream text-oxblood shadow-[0_2px_0_#d9c49b,0_10px_20px_-12px_rgb(0_0_0/0.6)] hover:bg-cream-50 active:shadow-none",
       },
       size: {
         sm: "min-h-11 px-4 text-sm",

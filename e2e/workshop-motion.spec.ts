@@ -61,7 +61,7 @@ test("@mobile arrows carry the elf to every house and back without leaving the v
 
 test("@mobile the ribbon and stamp cutouts replay from the keyboard and settle with reduced motion", async ({ page }) => {
   for (const scene of [
-    { route: "/", button: "Pull the ribbon", settled: "ElfPostPull" },
+    { route: "/", button: "Tie the bow", settled: "ElfPostPull" },
     { route: "/new", button: "Stamp the envelope", settled: "FlatStampedEnv" },
   ]) {
     for (const preference of ["no-preference", "reduce"] as const) {

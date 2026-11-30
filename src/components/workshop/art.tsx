@@ -113,7 +113,8 @@ export function PostalBanner({ illustration, children }: {
 }) {
   return (
     <div className="border-b-[6px] border-teal bg-buttercream text-oxblood">
-      <div className="mx-auto grid max-w-[76rem] gap-4 px-5 py-7 sm:grid-cols-[minmax(0,1fr)_28%] sm:items-center sm:px-8 sm:py-10">
+      {/* The stamp sits beside the heading on phones too, so the setup form starts in the first screen. */}
+      <div className={cn("mx-auto grid max-w-[76rem] gap-4 px-5 py-7 sm:grid-cols-[minmax(0,1fr)_28%] sm:items-center sm:px-8 sm:py-10", illustration === "stamp-action" && "grid-cols-[minmax(0,1fr)_8.5rem] items-center py-5")}>
         <div className="min-w-0 break-words">{children}</div>
         {illustration === "stamp-action" ? <IllustratedAction scene="stamp" /> : <Image src={`/art/${illustration}.webp`} unoptimized alt="" width={295} height={240} className="h-28 w-40 justify-self-end object-contain sm:h-44 sm:w-full lg:h-52" />}
       </div>

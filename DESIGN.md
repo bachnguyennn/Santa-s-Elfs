@@ -153,7 +153,7 @@ components:
     rounded: "{rounded.pill}"
     padding: "2px 10px"
   site-header:
-    backgroundColor: "{colors.oxblood}"
+    backgroundColor: "{colors.teal}"
     textColor: "{colors.buttercream}"
     padding: "8px 16px"
   building-sign:
@@ -165,59 +165,57 @@ components:
 
 # Design System: SantaElf
 
-## North Pole Post update
-
-The editable [desktop and mobile designs](https://www.figma.com/design/i48UFCtzrDzR4dg4GxNJB9) guide the landing, setup and sealed-envelope screens. The masthead uses teal. On the landing page, Santa stands beside an elf wrapping a gift against a round paper-coloured backdrop. Pressing the ribbon plays the supplied ready, pull and seated poses. Start a group links open the setup form directly. At the setup desk, pressing the stamper seals an envelope. Both controls are replayable, and reduced motion shows the final pose immediately. Interior headings sit on buttercream paper with an oxblood title and a separate illustration. Use the stamper for organizing, the sealed envelope for correspondence and the elf for wishlists. Keep interaction labels in HTML. The homepage closes with a sealed-envelope illustration and private-link recovery on a pale teal background.
-
-
 ## Overview
 
-**Creative North Star: "Through the Door"**
+**Creative North Star: "North Pole Post"**
 
-SantaElf is a lamplit miniature toy workshop. Outside is a deep oxblood night where cream type sits beside supplied paintings of Santa, the elf, the teal parcel and the village street. Inside, every task happens at a cream desk under steady light: forms, rosters, letters and lists sit on opaque paper panels with a soft walnut contact shadow. You walk the village by scrolling, and you go through a persimmon door with a brass knob to do the work. One fixed light theme, lit from above and to the left.
+SantaElf is a cosy paper post office run by Santa and one elf. Everything sits on buttercream and cream paper under a teal masthead: flat paper-theatre cutouts of Santa, the elf, the stamper and the sealed envelope, oxblood headings, petrol-teal ink. The editable [desktop and mobile designs](https://www.figma.com/design/i48UFCtzrDzR4dg4GxNJB9) guide the landing, setup and sealed-envelope screens. One fixed light theme.
 
-The paintings are scenery, never interface. Every room (workshop plate, village street, threshold, writing desk, post office, gift house) is a decorative background shipped as WebP at 640, 1024 and 1672 px wide, 1672×941 intrinsic, `alt=""`, `aria-hidden`, explicit width and height, and only the first scene of a page loads eagerly. All headings, links, statuses, fields and buttons are real HTML laid over or beside the art, so the app works with the art missing, slow, or zoomed. The concept image's mock text is never shipped as a flattened hero.
+The home page opens on buttercream: the headline and Start a group on the left, Santa beside the elf wrapping a gift against a round `cream-300` backdrop on the right, and a quiet "Got an invite?" line under the button that sends invited people to `/recover` instead of making them organizers. "How it works" shows steps 1 to 3 as a list, each with its own cutout (pencil, stamper and envelope, waving elf), and sets step 4, "Let the elves draw", apart as the page's peak: an oxblood panel with the open envelope and the second Start a group in the light pill. Privacy rules sit on one cream paper sheet over parchment. The page closes with a sealed envelope and private-link recovery (a secondary pill) on teal-wash. Start a group links open `/new` directly.
 
-Motion is choreography for a few signature moments (the scroll route, the parcel tug, the envelope, the invite copy, the postmark), each with exact timings, a skip or a static fallback, and no product state that depends on an animation finishing. Working rooms are quiet.
+The cutouts and the street and room paintings are scenery, never interface: `alt=""`, explicit width and height, and every heading, link, status, field and button is real HTML beside or over them. The participant side keeps the painted village street, Post Office and Gift House; those paintings ship as WebP at 640, 1024 and 1672 px.
+
+Motion is a few replayable paper beats (the elf ties the bow, the stamper seals an envelope, the envelope opens, the postmark lands), each with a static end state under reduced motion and no product state that depends on an animation finishing. Use the stamper for organizing, the sealed envelope for correspondence and the elf for wishlists.
 
 **Key Characteristics:**
-- Oxblood exterior, cream paper interior, petrol-teal ink, brass light and focus, persimmon only on the door.
-- Painted rooms as backgrounds; all text and controls in HTML.
+- Buttercream and cream paper, teal masthead, oxblood headings and wine actions, petrol-teal ink, brass light and focus.
+- Paper cutouts and painted rooms as decoration; all text and controls in HTML.
 - Barlow Condensed signs and titles, Atkinson Hyperlegible Next for everything you read or operate, Shantell Sans handwriting only where a person's name is written.
 - Pill buttons with a pressed-flat contact edge; paper panels with a tonal ledge and walnut shadow.
 - Signature motion on deliberate actions only; reduced motion and direct links always land at the result.
 
 ## Colors
 
-A warm, low-key palette of wine, cream and petrol teal, with brass as the only light source and persimmon kept for the door.
+A warm, low-key palette of wine, cream and petrol teal, with brass as the only light source and persimmon kept as a painted material.
 
 ### Primary
-- **Oxblood** (`oxblood`): the exterior backdrop (home, header bar, scene-banner scrims), headings on cream, and the fill of the main action inside rooms. Deep (`oxblood-deep`) is the footer and the pressed edge under buttons; Soft (`oxblood-soft`) is the button hover.
-- **Buttercream** (`buttercream`): type on oxblood and teal, the primary action outside (Start a group), and invitation paper.
+- **Oxblood** (`oxblood`): headings on cream, the fill of the main action, the home page's step-4 draw panel, and scene-banner scrims. Deep (`oxblood-deep`) is the pressed edge under buttons; Soft (`oxblood-soft`) is the button hover.
+- **Buttercream** (`buttercream`): the home hero and postal banners, type on oxblood and teal, the light pill on oxblood, and invitation paper.
 
 ### Secondary
-- **Petrol Teal** (`teal`): the parcel, the mail cabinet, links and ghost actions on cream, the focus ring on light grounds, completed stepper steps, building signs, and the one felt panel a screen may carry. Deep (`teal-deep`) is success text and the mail-slot cubbies; Wash (`teal-wash`) is the info and success alert fill.
+- **Petrol Teal** (`teal`): the site header and the 6px rule under hero and banners, the mail cabinet, links and ghost actions on cream, the focus ring on light grounds, completed stepper steps, building signs, and the one felt panel a screen may carry. Deep (`teal-deep`) is the footer, success text, the privacy heading and the mail-slot cubbies; Wash (`teal-wash`) is the info and success alert fill.
 - **Brass** (`brass`): lamplight. The focus ring on dark grounds, the current-page underline in participant navigation, the knob, the mailbox flag, sparkles. `gold-200` is the warning fill and the text selection colour. `brass-deep` is the darker metal.
 
 ### Tertiary
-- **Persimmon** (`persimmon`, light `persimmon-light`, dark `persimmon-dark`): the painted door panel and its gradient; `persimmon-dark` also numbers the "how it works" steps on the home page. It is a material, not a UI accent.
+- **Persimmon** (`persimmon`, light `persimmon-light`, dark `persimmon-dark`): a painted material in the cutouts and street art; `persimmon-dark` numbers "how it works" steps 1 to 3 on the home page (step 4 is brass on oxblood). It is never a button, link or UI accent.
 - **Cherry** (`cherry`): errors, destructive outlines, and the wax seal on the envelope. `cherry-wash` is the error fill. Status always pairs cherry with text and an icon.
 
 ### Neutral
 - **Letter Ink** (`ink`): primary text on paper. `ink-soft` for secondary prose, `ink-500` for hints, placeholders and to-do steps.
 - **Parchment** (`parchment`): the page background behind panels.
 - **Cream Paper** (`cream-50`): every reading panel, card, secondary and danger button. `cream-100` for hover fills and the participant nav strip. `field-paper` is the near-white inside of inputs.
+- **Backdrop disc** (`cream-300`): the round paper backdrop behind Santa and the elf in the home hero.
 - **Paper Line** (`paper-line`): panel borders and stepper connectors. `line` is a soft divider; `line-strong` the input border.
 - **Walnut** (`walnut`): painted shelves and edges, envelope linework, the ledge under building signs.
 
-Legacy token names are kept as aliases so older markup paints into the same world: `pine-*` is teal, `cream-*` is paper, `berry-*` is cherry, `gold-*` is brass, `ink-900/700/500` is letter ink; the village names `sky`, `snow`, `paper`, `evergreen`, `golden`, `timber`, `midnight` map to parchment, paper, teal, brass, walnut and ink. Watch two: `cranberry` is oxblood, but `cranberry-deep` is cherry. New markup uses the workshop names.
+Legacy token names are kept as aliases so older markup paints into the same world: `pine-*` is teal, `cream-*` is paper, `berry-*` is cherry, `gold-*` is brass, `ink-900`, `ink-700` and `ink-500` are letter ink; the village names `sky`, `snow`, `paper`, `evergreen`, `golden`, `timber`, `midnight` map to parchment, paper, teal, brass, walnut and ink. Watch two: `cranberry` is oxblood, but `cranberry-deep` is cherry. New markup uses the workshop names.
 
 Measured contrast (WCAG 2.1): buttercream on oxblood 14.3:1; ink on paper 14.8:1; ink-soft on paper 8.9:1; ink-500 on paper 6.4:1 and on parchment 5.7:1; teal on paper 7.7:1; cherry on paper 7.1:1; paper on teal 7.7:1; brass on oxblood 9.2:1.
 
 ### Named Rules
 **The Lamplight Rule.** Brass is light, never text on paper. It appears as focus on dark grounds, small glints and the current-page underline. Persimmon is never text on paper either.
 
-**The Door Is Persimmon Rule.** Persimmon belongs to the door and its echoes. Calls to action are oxblood (inside) or buttercream (outside), never persimmon.
+**The Persimmon Is Paint Rule.** Persimmon lives in the art and the home step numerals. Calls to action are oxblood, or buttercream on oxblood, never persimmon.
 
 **The One Wine Action Rule.** Each area has one main action in the wine pill (the `festive` variant, painted the same as `primary`: Draw names, Send letter, Create group). Everything else is a cream secondary pill or a teal text action.
 
@@ -230,7 +228,8 @@ Measured contrast (WCAG 2.1): buttercream on oxblood 14.3:1; ink on paper 14.8:1
 **Character:** A narrow, upright workshop-sign face for short titles against a typeface built for low-vision legibility, so the warmth lives in the headings and nothing the user has to read or operate is decorative. Shantell's handwriting appears only where a name is written by hand.
 
 ### Hierarchy
-- **Display** (700, `clamp(3.5rem, 8vw, 5.5rem)`, line-height 0.92, balanced): the home headline "Secret Santa starts here." On phones `clamp(2.75rem, 11vw, 3.5rem)`.
+- **Display** (700, `clamp(3.5rem, 8vw, 5.5rem)`, line-height 0.92, balanced): the home headline "Secret Santa starts here." Below 640px `clamp(2.75rem, 13vw, 3.5rem)`, line-height 0.95.
+- **Lede** (400, 18px, 20px from 640px, teal): the one-sentence pitch under the home headline.
 - **Headline** (700, `clamp(2.25rem, 5vw, 3.25rem)` up to `clamp(2.5rem, 6vw, 4.5rem)` for room titles, line-height 0.95): section and room titles, scene-banner headings, status-page headings (`clamp(2.25rem, 7vw, 3rem)`).
 - **Title** (700, 1.6–1.9rem, line-height 1.25): card headers, oxblood on cream.
 - **Body** (400, 16–18px, line-height 1.5, `text-wrap: pretty`): all prose, inside panels capped near 40–65ch.
@@ -247,11 +246,11 @@ Measured contrast (WCAG 2.1): buttercream on oxblood 14.3:1; ink on paper 14.8:1
 Mobile first, checked at 375, 768, 1024 and 1440 px. Gutters are 16px on phones and 32px from 640px up. Page widths: forms 36rem, app screens 48rem, organizer dashboard and chrome 72rem. Panels pad 20px, 28px from 640px. Fields stack label, hint, control and error with 6px gaps; forms cap at 560px.
 
 Rooms compose in one of three ways:
-- **Full scene** (home, village route, doorway): the painting and its HTML layers share one aspect-ratio box (1672/941) so overlaid hotspots, the elf (feet at 84% across, 61% down, pivot at the boots) and the door panel (left 36%, top 27.8%, 28% × 63%, knob at 90%) stay registered. On phones copy comes first, then a separately cropped painting.
+- **Full scene** (participant village route): the painting and its HTML layers share one aspect-ratio box (1672/941) so overlaid hotspots, the elf (feet at 84% across, 61% down, pivot at the boots) and the door panel (left 36%, top 27.8%, 28% × 63%, knob at 90%) stay registered. On phones copy comes first, then a separately cropped painting.
 - **Scene banner** (working rooms, create, status pages): a shallow `object-cover` crop of a room (`clamp(9rem, 24vw, 17rem)` tall) with an oxblood bottom scrim carrying the page heading in buttercream, and content below on opaque paper. Status pages lift their single cream panel over the banner's lower edge.
 - **Painted street plus list** (village, participant home): buildings are absolutely placed link hotspots on the painting from 640px up; below that, and always as an alternative, an ordinary labelled list of destinations.
 
-The home scroll route is a sticky stage inside a tall track (125vh phone, 175vh from 640px); under reduced motion the track collapses to normal height and the stage is static.
+The participant village scroll route is a sticky stage inside a tall track (125vh phone, 175vh from 640px); under reduced motion the track collapses to normal height and the stage is static.
 
 ## Elevation & Depth
 
@@ -278,7 +277,7 @@ Soft but crafted. Buttons, badges and stepper tokens are full pills. Reading pan
 Tactile pills that press flat.
 - **Shape:** full pill; heights 44px (sm), 48px (md, default), 56px (lg); padding 16/24/32px.
 - **Primary / Festive:** oxblood fill, buttercream bold label, Wine button shadow. Festive is the same paint, used for the one main action of an area.
-- **Light:** buttercream on oxblood for actions outside (Start a group, the draw result link on teal).
+- **Light:** buttercream on oxblood or teal: Start a group in the home draw panel, the draw result link on teal.
 - **Secondary:** cream-50 fill, 2px paper-line border, teal label; hover turns the border teal.
 - **Ghost:** teal underlined text (2px decoration, 4px offset), min-height 44px, for secondary actions.
 - **Danger:** cream with a 2px cherry outline and cherry label; always confirmed in an AlertDialog and kept apart from other actions.
@@ -306,9 +305,9 @@ Tactile pills that press flat.
 One shared layout (`src/server/email/templates/layout.tsx`), inline styles only and no images, so it reads the same with images off: parchment page, buttercream `#FFF0CC` paper with a paper-line border, an oxblood bar with a persimmon rule and the SantaElf wordmark in text, oxblood Barlow Condensed headings, ink `#301C22` body text, an oxblood pill button with buttercream text, a pasteable fallback link under every button, and the cherry "please don't forward" warning on emails that carry a private link. Plain-text versions are generated from the same markup. Assignment notifications never contain a name.
 
 ### Navigation
-- **Site header:** oxblood bar, buttercream logo, "Recover link" as an underlined buttercream link with a brass underline. Skip link to `#main` on every page (oxblood with brass border when focused).
+- **Site header:** teal bar, buttercream logo, "Recover link" as an underlined buttercream link with a brass underline. Skip link to `#main` on every page (oxblood with brass border when focused).
 - **Participant header:** oxblood "Private page" bar, then a cream-100 strip of role-scoped place links: teal underlined links, the current page oxblood with a 3px brass bar underneath.
-- **Footer:** oxblood-deep, buttercream text, Home and Recover link.
+- **Footer:** teal-deep, buttercream text, Home (except on the home page) and Recover link.
 - **Stepper:** numbered 32px pill tokens joined by lines; current is oxblood, done is teal with a check, to-do is cream with ink-500. On phones it reads "Step n of m: label".
 - **Back:** a doorstep memory writes the scroll position into history before same-origin navigation and restores it on Back, so returning from a room lands on the same building.
 
@@ -326,10 +325,10 @@ Both **Start a group** links navigate directly to `/new`. The form and invitatio
 A tilted cream card mirrors the group name in Shantell Sans as it is typed. Later step changes move it 8px and settle in 160ms. It is `aria-hidden`; the form is the source of truth.
 
 ### Village Route (signature)
-On the home page a sticky stage maps scroll progress through the track to 0–100%. 0–40% the teal parcel rides the painted ribbon; 45–55% a bell swings ±12°; 65–90% the elf catches the parcel; at 100% the Post Office sign is lit. An IntersectionObserver activates the scene and requestAnimationFrame renders only while it is on screen. Upward scroll reverses it; there is no scroll lock. Under reduced motion it is a static scene. Each building is a semantic link with a real teal HTML sign (Barlow Condensed, uppercase, 0.06em, walnut ledge) and a purpose line, plus a conventional link list.
+On the participant home a sticky stage maps scroll progress through the track to 0–100%. 0–40% the teal parcel rides the painted ribbon; 45–55% a bell swings ±12°; 65–90% the elf catches the parcel; at 100% the Post Office sign is lit. An IntersectionObserver activates the scene and requestAnimationFrame renders only while it is on screen. Upward scroll reverses it; there is no scroll lock. Under reduced motion it is a static scene. Each building is a semantic link with a real teal HTML sign (Barlow Condensed, uppercase, 0.06em, walnut ledge) and a purpose line, plus a conventional link list.
 
-### Hero Parcel (signature)
-A short gold ribbon (SVG, brass gradient matched to the painted band, one narrow highlight) runs from the parcel's band into the elf's fists and sits under the elf, so the tug has a visible cause; the bow stays painted. Tapping the parcel tugs the elf: the ribbon pulls taut, losing its sag and narrowing (180ms), the bow snaps with a brass sparkle (160ms), the elf tips back 5° and settles (280ms), pivoting at its boots. It is an optional, replayable button with a screen-reader label; the page's actions never depend on it. Off under reduced motion.
+### Paper Cutout Actions (signature)
+Two replayable buttons swap supplied cutout poses on discrete beats (ready 0–180ms, action to 620ms, then settled, `step-end`): "Tie the bow" in the home hero (elf ready, pull, seated) and "Stamp the envelope" in the setup banner (stamper over the envelope, press, stamped). The visible label is HTML text under the art; an sr-only `role="status"` line is re-keyed on every play so screen readers announce replays. Reduced motion shows the settled pose at once. Neither ever creates or submits anything. On phones the setup banner keeps the stamp in an 8.5rem column beside the heading so the first form field stays in the first screen.
 
 ### Envelope (signature)
 Rear sheet, hinged flap, letter, front pocket and a cherry wax-seal button, in that paint order. "Open my envelope" requests the assignment and swings the flap fully back over 220ms. The full 180° opening is an approved decision (SPEC's 105° was a proposed motion detail, not a product requirement): the opened flap settles behind the letter (flap z 5, letter z 20), so the name reads clearly; once the server answers, the letter slides up 32px over 360ms and focus moves to the result heading. Skip finishes both animations. A slow request shows a loading state after 620ms; an error re-seals the flap, shows the message and returns focus to the seal. The recipient's name is not in the DOM before the authorized answer. Replay re-runs the motion over the letter already on screen and never fetches or draws again.
@@ -365,7 +364,7 @@ Default ease `--ease-workshop` `cubic-bezier(0.22, 1, 0.36, 1)`; doorway camera 
 ### Don't:
 - **Don't** ship a painting with baked-in text or controls, or a flattened concept image as the hero.
 - **Don't** set brass or persimmon as text on paper.
-- **Don't** use persimmon for buttons or links; it is the door.
+- **Don't** use persimmon for buttons or links; it is paint.
 - **Don't** set Shantell Sans on anything but a written name.
 - **Don't** use translucent, blurred or glass panels over art.
 - **Don't** use black or sideways hard-offset shadows; depth is a tonal ledge directly below plus a soft walnut shadow.

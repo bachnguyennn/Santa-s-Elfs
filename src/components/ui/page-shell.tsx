@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 /**
- * OWNER: design agent. Site chrome for every app screen (not the landing page, which draws its own felt header).
+ * OWNER: design agent. Site chrome for every screen. The landing page composes SkipLink, SiteHeader and SiteFooter itself.
  *
  *   <PageShell width="narrow" headerAction={<Badge tone="green">Organizer</Badge>}>…</PageShell>
  *
@@ -62,7 +62,7 @@ export function SiteHeader({ action, tone = "light" }: { action?: React.ReactNod
 }
 
 export function SiteFooter({ showHome = true }: { tone?: "light" | "felt"; showHome?: boolean }) {
-  // One footer everywhere: deep oxblood ground, buttercream text.
+  // One footer everywhere: teal-deep ground, buttercream text.
   return (
     <footer className="on-dark mt-auto bg-teal-deep text-buttercream">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-8">

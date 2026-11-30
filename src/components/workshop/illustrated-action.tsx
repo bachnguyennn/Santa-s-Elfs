@@ -28,7 +28,7 @@ export function IllustratedAction({ scene }: { scene: "ribbon" | "stamp" }) {
       <button type="button" onClick={() => setPlays(count => count + 1)}
         className={cn("group relative block rounded-lg text-teal", ribbon
           ? "absolute right-0 bottom-0 h-[69%] w-[59%]"
-          : "h-36 w-48 justify-self-end sm:h-52 sm:w-full")}>
+          : "h-32 w-full justify-self-end sm:h-52")}>
         <span key={plays} aria-hidden="true" data-played={plays > 0} className="workshop-cutouts absolute inset-x-0 top-0 bottom-11">
           <span className="cutout-ready absolute inset-0">
             {ribbon ? <Layer name="ElfPrePull" /> : <>
@@ -47,12 +47,13 @@ export function IllustratedAction({ scene }: { scene: "ribbon" | "stamp" }) {
             <Layer name={ribbon ? "ElfPostPull" : "FlatStampedEnv"} className={ribbon ? "" : "top-[65%] h-[35%]"} />
           </span>
         </span>
-        <span className="absolute inset-x-0 bottom-0 flex min-h-11 items-center justify-center text-sm font-bold underline decoration-teal/50 underline-offset-4 group-hover:decoration-teal">
-          {ribbon ? "Pull the ribbon" : "Stamp the envelope"}
+        <span className="absolute inset-x-0 bottom-0 flex min-h-11 items-center justify-center text-center text-sm leading-tight font-bold underline decoration-teal/50 underline-offset-4 group-hover:decoration-teal">
+          {ribbon ? "Tie the bow" : "Stamp the envelope"}
         </span>
       </button>
       <span role="status" className="sr-only">
-        {plays > 0 && (ribbon ? "The elf tugs the ribbon and lands beside the wrapped gift." : "A wax seal closes the envelope.")}
+        {/* Keyed so a replay replaces the node and screen readers announce it again. */}
+        {plays > 0 && <span key={plays}>{ribbon ? "The elf pulls the ribbon tight and the bow is tied." : "A wax seal closes the envelope."}</span>}
       </span>
     </>
   );
