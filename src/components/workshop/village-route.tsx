@@ -6,7 +6,6 @@ import * as React from "react";
 import { SnowLayer } from "@/components/village/snow";
 import { cn } from "@/lib/utils";
 import { ArtImage } from "./art";
-import { WorkshopEntranceLink } from "./door-entry";
 
 /*
  * The village street (art/village-street: building centres near 19%, 54%, 85% across).
@@ -20,8 +19,6 @@ export interface StreetStop {
   purpose: string;
   /** Destination. Omit for a sign that only explains (e.g. a room this visitor can't enter yet). */
   href?: string;
-  /** True for the public Workshop entrance to /new: the arrival plays the doorway. */
-  door?: boolean;
   /** Hit area over the painted building (percent of the painting). */
   area: { left: number; top: number; width: number; height: number };
   /** Where the sign hangs (centre x, top y, percent). */
@@ -29,7 +26,7 @@ export interface StreetStop {
 }
 
 const PUBLIC_STOPS: StreetStop[] = [
-  { key: "workshop", name: "Workshop", purpose: "Start a group", href: "/new", door: true, area: { left: 4, top: 20, width: 28, height: 52 }, sign: { x: 18, y: 16 } },
+  { key: "workshop", name: "Workshop", purpose: "Start a group", href: "/new", area: { left: 4, top: 20, width: 28, height: 52 }, sign: { x: 18, y: 16 } },
   { key: "post-office", name: "Post Office", purpose: "Recover link", href: "/recover", area: { left: 38, top: 16, width: 31, height: 54 }, sign: { x: 54, y: 11 } },
   { key: "gift-house", name: "Gift House", purpose: "Wishlists, once you join", area: { left: 74, top: 26, width: 24, height: 46 }, sign: { x: 85, y: 20 } },
 ];
@@ -227,9 +224,7 @@ function StopLink({ stop }: { stop: StreetStop }) {
       </div>
     );
   const linkCls = cn(cls, "transition-colors hover:bg-teal-deep");
-  return stop.door ? (
-    <WorkshopEntranceLink className={linkCls}>{body}</WorkshopEntranceLink>
-  ) : (
+  return (
     <Link href={stop.href} className={linkCls} data-enter={stop.key === "post-office" ? "post-office" : undefined}>
       {body}
     </Link>
@@ -291,11 +286,7 @@ function StreetBuilding({
   }
   // The id is the doorstep: rooms link back to it ("Back to the village").
   const cls = "building-link focus-art absolute block scroll-mt-24 rounded-2xl";
-  return stop.door ? (
-    <WorkshopEntranceLink id={stop.key} className={cls} style={box} {...quiet}>
-      {sign}
-    </WorkshopEntranceLink>
-  ) : (
+  return (
     <Link id={stop.key} href={stop.href} className={cls} style={box} data-enter={stop.key === "post-office" ? "post-office" : undefined} {...quiet}>
       {sign}
     </Link>

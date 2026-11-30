@@ -122,23 +122,25 @@ test.describe("Village journeys", () => {
     expect(res.status()).toBe(401);
   });
 
-  test("Start a group opens the Workshop door, Skip lands on the form, and the name writes the invitation", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: "Start a group" }).first().click();
-    await page.waitForURL(/\/new$/);
-    const skip = page.getByRole("button", { name: "Skip to form" });
-    await expect(skip).toBeFocused();
-    await skip.click();
-    await expect(skip).toHaveCount(0);
-    const field = page.getByLabel("Group name");
-    await expect(field).toBeFocused();
-    await field.fill("Lantern Lane Swap");
-    await expect(page.getByText("Lantern Lane Swap", { exact: true }).filter({ visible: true })).toBeVisible();
-
-    // Direct visits and reloads open straight at the desk: no doorway.
+  test("@mobile both Start a group links open the form without loading the old doorway", async ({ page }) => {
+    const doorRequests: string[] = [];
+    page.on("request", request => {
+      if (/workshop-(threshold|door-leaf)/.test(request.url())) doorRequests.push(request.url());
+    });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    for (const entry of [0, 1]) {
+      await page.goto("/");
+      const link = page.getByRole("link", { name: "Start a group", exact: true }).nth(entry);
+      await link.focus();
+      await link.press("Enter");
+      await page.waitForURL(/\/new$/);
+      await expect(page.getByRole("button", { name: "Skip to form" })).toHaveCount(0);
+      await page.getByLabel("Group name").fill("Lantern Lane Swap");
+      await expect(page.getByText("Lantern Lane Swap", { exact: true }).filter({ visible: true })).toBeVisible();
+    }
     await page.reload();
-    await expect(page.getByLabel("Group name")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Skip to form" })).toHaveCount(0);
+    await expect(page.getByLabel("Group name")).toBeEditable();
+    expect(doorRequests).toEqual([]);
   });
 
   test("with reduced motion the door never plays", async ({ browser }) => {

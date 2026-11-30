@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/ui/page-shell";
-import { WorkshopEntranceLink } from "@/components/workshop/door-entry";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -40,7 +39,7 @@ export default function Home() {
               <p className="mt-5 max-w-[42ch] text-lg leading-snug text-teal sm:text-[1.375rem]">
                 Start a group, share one invite link, and the elves draw names. Free, no accounts, for 3 to 20 people.
               </p>
-              <WorkshopEntranceLink className={cn(buttonVariants({ variant: "primary", size: "lg" }), "mt-7")}>Start a group</WorkshopEntranceLink>
+              <Link href="/new" className={cn(buttonVariants({ variant: "primary", size: "lg" }), "mt-7")}>Start a group</Link>
             </div>
             <div className="relative mx-auto aspect-[1.16] w-full max-w-[32rem]">
               <div className="absolute inset-y-0 left-[9%] aspect-square rounded-full bg-[#ecd5a2]" />
@@ -73,7 +72,7 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
-              <WorkshopEntranceLink className={cn(buttonVariants({ variant: "primary" }), "mt-4 w-full sm:w-auto")}>Start a group</WorkshopEntranceLink>
+              <Link href="/new" className={cn(buttonVariants({ variant: "primary" }), "mt-4 w-full sm:w-auto")}>Start a group</Link>
             </div>
             <div className="min-w-0 border-t border-paper-line pt-8 text-ink lg:border-t-0 lg:border-l lg:pt-2 lg:pl-12">
               <h2 className="font-display text-[clamp(2.25rem,5vw,3.25rem)] leading-[0.95] font-bold text-teal-deep">How we keep it private</h2>

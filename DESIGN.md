@@ -167,7 +167,7 @@ components:
 
 ## North Pole Post update
 
-The editable [desktop and mobile designs](https://www.figma.com/design/i48UFCtzrDzR4dg4GxNJB9) guide the landing, setup and sealed-envelope screens. The masthead uses teal. On the landing page, Santa stands beside an elf wrapping a gift against a round paper-coloured backdrop. Pressing the ribbon plays the supplied ready, pull and seated poses. At the setup desk, pressing the stamper seals an envelope. Both controls are replayable, and reduced motion shows the final pose immediately. Interior headings sit on buttercream paper with an oxblood title and a separate illustration. Use the stamper for organizing, the sealed envelope for correspondence and the elf for wishlists. Keep interaction labels in HTML. The homepage closes with a sealed-envelope illustration and private-link recovery on a pale teal background.
+The editable [desktop and mobile designs](https://www.figma.com/design/i48UFCtzrDzR4dg4GxNJB9) guide the landing, setup and sealed-envelope screens. The masthead uses teal. On the landing page, Santa stands beside an elf wrapping a gift against a round paper-coloured backdrop. Pressing the ribbon plays the supplied ready, pull and seated poses. Start a group links open the setup form directly. At the setup desk, pressing the stamper seals an envelope. Both controls are replayable, and reduced motion shows the final pose immediately. Interior headings sit on buttercream paper with an oxblood title and a separate illustration. Use the stamper for organizing, the sealed envelope for correspondence and the elf for wishlists. Keep interaction labels in HTML. The homepage closes with a sealed-envelope illustration and private-link recovery on a pale teal background.
 
 
 ## Overview
@@ -178,7 +178,7 @@ SantaElf is a lamplit miniature toy workshop. Outside is a deep oxblood night wh
 
 The paintings are scenery, never interface. Every room (workshop plate, village street, threshold, writing desk, post office, gift house) is a decorative background shipped as WebP at 640, 1024 and 1672 px wide, 1672×941 intrinsic, `alt=""`, `aria-hidden`, explicit width and height, and only the first scene of a page loads eagerly. All headings, links, statuses, fields and buttons are real HTML laid over or beside the art, so the app works with the art missing, slow, or zoomed. The concept image's mock text is never shipped as a flattened hero.
 
-Motion is choreography for a few signature moments (the doorway, the scroll route, the parcel tug, the envelope, the invite copy, the postmark), each with exact timings, a skip or a static fallback, and no product state that depends on an animation finishing. Working rooms are quiet.
+Motion is choreography for a few signature moments (the scroll route, the parcel tug, the envelope, the invite copy, the postmark), each with exact timings, a skip or a static fallback, and no product state that depends on an animation finishing. Working rooms are quiet.
 
 **Key Characteristics:**
 - Oxblood exterior, cream paper interior, petrol-teal ink, brass light and focus, persimmon only on the door.
@@ -192,7 +192,7 @@ Motion is choreography for a few signature moments (the doorway, the scroll rout
 A warm, low-key palette of wine, cream and petrol teal, with brass as the only light source and persimmon kept for the door.
 
 ### Primary
-- **Oxblood** (`oxblood`): the exterior backdrop (home, header bar, scene-banner scrims, the doorway overlay), headings on cream, and the fill of the main action inside rooms. Deep (`oxblood-deep`) is the footer and the pressed edge under buttons; Soft (`oxblood-soft`) is the button hover.
+- **Oxblood** (`oxblood`): the exterior backdrop (home, header bar, scene-banner scrims), headings on cream, and the fill of the main action inside rooms. Deep (`oxblood-deep`) is the footer and the pressed edge under buttons; Soft (`oxblood-soft`) is the button hover.
 - **Buttercream** (`buttercream`): type on oxblood and teal, the primary action outside (Start a group), and invitation paper.
 
 ### Secondary
@@ -318,14 +318,9 @@ Global: 3px teal outline, 2px offset. On dark grounds (`.on-dark`, oxblood, teal
 ### Dialogs
 Radix Dialog for small tasks (title, description, close, focus return). Destructive confirmations use Radix AlertDialog with Title, Description, Cancel and Action; initial focus goes to Cancel, and cancelling returns focus to the opener.
 
-### Workshop Doorway (signature)
-The persimmon door is composed over the threshold painting in paint order: room behind the opening, warm light spill, door panel with raised panels and a brass knob. Every Workshop entrance is a real link to `/new` that also marks the arrival as deliberate (single-use, 15s freshness, preloads the threshold painting). Only that arrival plays the doorway over the desk:
-- 0–300ms the brass latch turns 12° and the light spill fades in (`--ease-workshop`).
-- 300–1000ms the door swings 95° inward from the left jamb (`--ease-camera`) while the camera scales forward 8% on desktop or 3% at ≤640px.
-- The overlay holds until 910ms, then fades by 1300ms; at 1000ms it stops taking pointer events and hands over to the desk.
-- The cream invitation slides 16px up onto the desk and settles (500ms), and the group-name field takes focus.
-- **Skip to form** is focused at the start and ends the sequence at once. Playback waits for the painting to decode, but never more than 350ms.
-- Direct visits, reloads, Back and reduced motion open straight at the desk. Nothing in the sequence creates a group.
+### Group setup
+
+Both **Start a group** links navigate directly to `/new`. The form and invitation are available immediately. The invitation mirrors the group name as it is typed.
 
 ### Invitation (signature)
 A tilted cream card mirrors the group name in Shantell Sans as it is typed. Later step changes move it 8px and settle in 160ms. It is `aria-hidden`; the form is the source of truth.
