@@ -54,7 +54,8 @@ next-env.d.ts
 /CLAUDE.md
 /PRODUCT.md
 /REDESIGN_BRIEF.md
-/.impeccable/
+/.impeccable/*
+!/.impeccable/design-full.md
 /.claude/
 /.cursor/
 /.codex/
