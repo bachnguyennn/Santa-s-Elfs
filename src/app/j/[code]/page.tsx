@@ -6,7 +6,6 @@ import { isEmailSimulated } from "@/components/participant/demo-note";
 import { JoinForm } from "@/components/participant/join-form";
 import { RecoverForm } from "@/components/participant/recover-form";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/ui/page-shell";
-import { SceneBanner } from "@/components/workshop/art";
 import type { InvitePreviewDTO } from "@/lib/contracts";
 import { formatDateOnly, formatInZone } from "@/lib/time";
 import { getDb } from "@/server/db";
@@ -56,11 +55,10 @@ export default async function InvitePage({ params }: PageProps<"/j/[code]">) {
       <SkipLink />
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 bg-parchment pb-16 outline-none">
-        <SceneBanner name="writing-desk" position="62% 72%" className="h-[clamp(7rem,22vw,16rem)]" />
 
         {/* ───────── The welcome desk: who invited you, the group, the join form, first ───────── */}
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 sm:px-8 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-12">
-          <section aria-labelledby="invite-title" className="relative z-10 -mt-14 sm:-mt-20">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-8 sm:px-8 sm:pt-12 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-12">
+          <section aria-labelledby="invite-title">
             <div className="relative rounded-[4px] bg-[linear-gradient(120deg,#fff4d6,#f3e0b8)] px-5 pt-7 pb-7 shadow-[0_2px_0_#d6c4a5,4px_14px_30px_-12px_rgb(51_9_20/0.55)] sm:px-8 sm:pt-8">
               <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] rounded-t-[4px] bg-[repeating-linear-gradient(120deg,#962e40_0_8px,#fff0cc_8px_16px,#145851_16px_24px,#fff0cc_24px_32px)]" />
               <Image src="/art/SantaWave.webp" width={76} height={88} alt="" unoptimized className="float-right mb-2 ml-3 h-20 w-16 object-contain" />
@@ -99,7 +97,7 @@ export default async function InvitePage({ params }: PageProps<"/j/[code]">) {
             </div>
           </section>
 
-          <div className="flex flex-col gap-6 lg:pt-10">
+          <div className="flex flex-col gap-6">
             <section aria-labelledby="details-title" className="rounded-lg bg-teal-wash p-6 sm:p-7">
               <h2 id="details-title" className="font-display text-[1.75rem] leading-tight font-bold text-teal-deep">
                 About this exchange

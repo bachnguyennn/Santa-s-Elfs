@@ -139,7 +139,7 @@ export function CreateGroupWizard({
   onDraft,
 }: {
   /** Mirrors the draft to the desk (the invitation card). Display only: the form stays the source of truth. */
-  onDraft?: (draft: { name: string; organizerName: string; step: number }) => void;
+  onDraft?: (draft: { name: string; organizerName: string }) => void;
 } = {}) {
   const router = useRouter();
   const [form, setForm] = React.useState<FormState>(INITIAL);
@@ -161,8 +161,8 @@ export function CreateGroupWizard({
     draftRef.current = onDraft;
   });
   React.useEffect(() => {
-    draftRef.current?.({ name: form.name, organizerName: form.organizerName, step });
-  }, [form.name, form.organizerName, step]);
+    draftRef.current?.({ name: form.name, organizerName: form.organizerName });
+  }, [form.name, form.organizerName]);
 
   React.useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -182,9 +182,7 @@ export function CreateGroupWizard({
     setStep(next);
     requestAnimationFrame(() => {
       const el = focusField ? formRef.current?.querySelector<HTMLElement>(`[name="${focusField}"]`) : null;
-      if (el) el.focus();
-      else headingRef.current?.focus();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      (el ?? headingRef.current)?.focus();
     });
   }
 

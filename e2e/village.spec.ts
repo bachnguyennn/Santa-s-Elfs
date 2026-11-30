@@ -52,11 +52,7 @@ test.describe("Village journeys", () => {
     for (const width of [375, 1440]) {
       await me.page.setViewportSize({ width, height: width < 600 ? 812 : 900 });
       await me.page.goto(`/p/${me.pid}`);
-      // Phones use the large sign links under the panning street; wider screens use the painted building.
-      const door =
-        width < 768
-          ? me.page.getByRole("navigation", { name: "Village stops" }).getByRole("link", { name: /Post Office/ })
-          : me.page.locator("#post-office");
+      const door = me.page.getByRole("navigation", { name: "Village stops" }).getByRole("link", { name: /Post Office/ });
       await door.evaluate((el) => el.scrollIntoView({ block: "center" }));
       await door.hover(); // settles any scroll the tap itself would cause, so we measure where the tap happens
       await me.page.waitForTimeout(200);
@@ -66,7 +62,7 @@ test.describe("Village journeys", () => {
       await door.click();
       await me.page.waitForURL(new RegExp(`/p/${me.pid}/messages`));
       await expect(me.page.getByRole("heading", { level: 1, name: "Post Office" })).toBeVisible();
-      // The slot-to-cabinet hand-off is decorative and short: it never lingers over the room.
+      // Opening a conversation never mounts the retired entrance overlay.
       await expect(me.page.locator("[data-room-entrance]")).toHaveCount(0);
 
       // Each mail slot keeps its own draft.
@@ -106,6 +102,17 @@ test.describe("Village journeys", () => {
     const name = await revealViaUi(me.page, me.pid);
     expect(others).toContain(name);
     await expect(me.page.getByRole("heading", { name: /^You’re the Secret Santa for/ })).toBeFocused();
+
+    const replay = me.page.getByRole("button", { name: "Open it again" });
+    await me.page.emulateMedia({ reducedMotion: "no-preference" });
+    const requests: string[] = [];
+    me.page.on("request", request => {
+      if (request.method() === "POST" && request.url().endsWith("/reveal")) requests.push(request.url());
+    });
+    await replay.press("Enter");
+    await expect(me.page.locator('img[src="/art/OpenEmptyEnv.webp"]')).toBeVisible();
+    await expect(me.page.getByRole("heading", { name: /^You’re the Secret Santa for/ })).toBeFocused();
+    expect(requests).toEqual([]);
 
     // Returning: the letter is already open, with the same name, and the seal is gone.
     await me.page.reload();

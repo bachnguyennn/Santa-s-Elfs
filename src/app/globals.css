@@ -7,7 +7,7 @@
  */
 @theme {
   /*
-   * The Workshop (design/workshop-moodboard/SPEC.md): oxblood outside, amber lamplight inside,
+   * The postal palette (DESIGN.md): oxblood,
    * buttercream paper, petrol teal, brass, walnut. One fixed theme. Light from above-left.
    * Contrast (WCAG 2.1, measured): buttercream on oxblood 14.3:1; ink on paper 14.8:1;
    * ink-soft on paper 8.9:1; ink-500 on paper 6.4:1, on parchment 5.7:1; teal on paper 7.7:1;
@@ -100,48 +100,11 @@
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  /* SPEC motion score: default ease-out, and the doorway camera. */
   --ease-workshop: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-camera: cubic-bezier(0.45, 0, 0.15, 1);
 
-  --animate-unfold: unfold 700ms var(--ease-out-expo) both;
-  --animate-rise: rise 600ms var(--ease-out-expo) both;
-  --animate-twinkle: twinkle 2.4s ease-in-out 3;
   --animate-spin-slow: spin 0.9s linear infinite;
 
-  @keyframes unfold {
-    from {
-      opacity: 0;
-      transform: perspective(900px) rotateX(-70deg) translateY(-8px);
-      transform-origin: top center;
-    }
-    to {
-      opacity: 1;
-      transform: perspective(900px) rotateX(0) translateY(0);
-      transform-origin: top center;
-    }
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @keyframes twinkle {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.55;
-      transform: scale(0.82);
-    }
-  }
+
 }
 
 @keyframes fade-in {
@@ -157,28 +120,9 @@
   }
 }
 
-@keyframes sparkle {
-  0% {
-    opacity: 0;
-    transform: scale(0.3) rotate(0deg);
-  }
-  35% {
-    opacity: 1;
-    transform: scale(1.15) rotate(20deg);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.8) translateY(-8px) rotate(45deg);
-  }
-}
-
 :root {
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
-}
-
-html {
-  scroll-behavior: smooth;
 }
 
 body {
@@ -203,17 +147,12 @@ body {
   outline-offset: 2px;
 }
 
-/* On dark grounds (oxblood, teal) the ring turns brass. On artwork it is two-colour (SPEC). */
+/* On dark grounds (oxblood, teal) the ring turns brass. */
 .on-pine :focus-visible,
 .on-pine:focus-visible,
 .on-dark :focus-visible,
 .on-dark:focus-visible {
   outline-color: var(--color-brass);
-}
-.focus-art:focus-visible {
-  outline: 3px solid var(--color-brass);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px var(--color-oxblood);
 }
 
 /* Programmatic focus targets (headings focused after a reveal) are not controls: no ring. */
@@ -250,18 +189,6 @@ body {
 
 }
 
-/* ───────── Village ───────── */
-
-/* Snow: a few slow flakes drifting down a sky band. Paused offscreen, by the toggle, and under reduced motion. */
-@keyframes snow-fall {
-  from {
-    transform: translate3d(0, -10%, 0);
-  }
-  to {
-    transform: translate3d(var(--drift, 24px), 110cqh, 0);
-  }
-}
-
 /* The corner is 7/24 of the way along the stroke. Both layers run on one clock. */
 @media (prefers-reduced-motion: no-preference) {
   .wishlist-check-ink {
@@ -282,65 +209,7 @@ body {
   to { transform: translate(28px, 9px); }
 }
 
-/* The postmark on a letter the server accepted (SPEC): falls 150 ms, compresses 5% for 50 ms, settles in 60 ms. */
-@keyframes stamp-in {
-  0% {
-    opacity: 0;
-    transform: translateY(-40%) scale(1.25) rotate(-20deg);
-  }
-  58% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(-12deg);
-  }
-  77% {
-    transform: translateY(0) scale(1.05, 0.95) rotate(-12deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(-12deg);
-  }
-}
-
 @layer components {
-  .snow-layer {
-    container-type: size;
-  }
-  .snow-flake {
-    position: absolute;
-    top: 0;
-    border-radius: 9999px;
-    background: #fff8e6;
-    opacity: 0.85;
-    animation: snow-fall var(--dur, 14s) linear var(--delay, 0s) infinite;
-    will-change: transform;
-  }
-  .snow-layer[data-paused="true"] .snow-flake {
-    animation-play-state: paused;
-  }
-
-  /* A building that is a link: lamplight pools over the painting and the sign lifts 2px on hover and focus. */
-  .building-link::before {
-    content: "";
-    position: absolute;
-    inset: -4% -8%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(255 214 140 / 0.26), rgb(255 214 140 / 0.08) 60%, transparent);
-    opacity: 0;
-    transition: opacity 200ms var(--ease-out-quint);
-    pointer-events: none;
-  }
-  .building-link:is(:hover, :focus-visible)::before {
-    opacity: 1;
-  }
-  .building-link .building-sign {
-    transition: transform 200ms var(--ease-out-quint), box-shadow 200ms var(--ease-out-quint);
-  }
-  .building-link:is(:hover, :focus-visible) .building-sign {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 0 -2px rgb(96 55 30 / 0.45);
-  }
-
-  /* Cream reading surface on the Workshop's wood. */
   .village-paper {
     background: var(--color-cream-50);
     color: var(--color-ink);
@@ -350,12 +219,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .snow-flake {
-    animation: none !important;
-    display: none;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {

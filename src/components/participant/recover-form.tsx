@@ -61,7 +61,7 @@ export function RecoverForm({
   if (sentTo) {
     return (
       <div ref={doneRef} tabIndex={-1} className="space-y-4 outline-none">
-        <div role="status" className="flex animate-unfold gap-3 rounded-xl border border-pine-200 bg-pine-100 p-4 text-pine-900">
+        <div role="status" className="flex gap-3 rounded-xl border border-pine-200 bg-pine-100 p-4 text-pine-900">
           <MailCheck className="mt-0.5 size-5 shrink-0 text-pine-700" aria-hidden />
           <div>
             <p className="font-bold">Check your inbox</p>

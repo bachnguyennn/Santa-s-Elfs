@@ -1,53 +1,22 @@
-"use client";
-
-import * as React from "react";
 import { cn } from "@/lib/utils";
 
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/**
- * The cream invitation on the Workshop desk. It mirrors the group name the moment it is typed
- * (Shantell Sans: the one handwritten line).
- * `settleKey` (the wizard step) moves it 8 px and settles in 160 ms. Decorative copy of the form's
- * value: the field itself is the source of truth, so the card is hidden from assistive tech.
- */
 export function Invitation({
   name,
   organizer,
-  settleKey,
   compact = false,
   className,
 }: {
   name: string;
   organizer?: string;
-  settleKey?: number;
   compact?: boolean;
   className?: string;
 }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const firstSettle = React.useRef(true);
-
-  React.useEffect(() => {
-    if (firstSettle.current) {
-      firstSettle.current = false;
-      return;
-    }
-    if (reduced()) return;
-    const a = ref.current?.animate([{ transform: "translateY(8px) rotate(-1deg)" }, { transform: "translateY(0) rotate(-1deg)" }], {
-      duration: 160,
-      easing: EASE,
-    });
-    return () => a?.cancel();
-  }, [settleKey]);
-
   const shown = name.trim() || "Your group name";
   return (
     <div
-      ref={ref}
       aria-hidden
       className={cn(
-        "relative -rotate-1 rounded-[4px] bg-[linear-gradient(120deg,#fff1ce,#eed5a6)] text-oxblood shadow-[0_2px_0_#d6c4a5,4px_14px_26px_-12px_rgb(51_9_20/0.55)]",
+        "relative rounded-md border border-paper-line bg-cream-50 text-oxblood",
         compact ? "px-4 py-3" : "px-6 pt-6 pb-7",
         className,
       )}

@@ -49,7 +49,7 @@ export default async function RevealPage({ params }: PageProps<"/p/[participantI
 
   return (
     <ParticipantShell participantId={participantId} className="bg-parchment">
-      <PostalBanner illustration={view ? "OpenEmptyEnv" : "ClosedEnv"}>
+      <PostalBanner illustration="ElfWave">
         <div>
           <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] leading-[0.95] font-bold [text-wrap:balance]">
             {view ? `Your envelope, ${me.name}` : `${me.name}, your envelope has arrived`}

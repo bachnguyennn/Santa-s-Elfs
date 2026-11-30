@@ -17,10 +17,10 @@ test("the homepage closes with the postal recovery section at each layout size",
   await expect(page).toHaveURL(/\/recover$/);
 });
 
-test("invite copy and the workbench lamp follow real action states", async ({ context, page }) => {
+test("invite copy and draw readiness follow real action states", async ({ context, page }) => {
   const group = await createGroup(context, { organizerParticipates: true });
   await page.goto(`/o/${group.groupId}`);
-  await expect(page.locator(".workbench-lamp")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "2 more people to go" })).toBeVisible();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy Invite link", exact: true }).click();
   await expect(page.getByRole("button", { name: "Copied Invite link", exact: true })).toBeVisible();
@@ -29,34 +29,26 @@ test("invite copy and the workbench lamp follow real action states", async ({ co
   await joinApi(context.request, group.inviteCode, "Rowan", email("motion-rowan"));
   await joinApi(context.request, group.inviteCode, "Lee", email("motion-lee"));
   await page.reload();
-  await expect(page.getByRole("link", { name: "Draw names", exact: true }).filter({ has: page.locator("svg.lucide-lamp-desk") }).first()).toHaveClass(/workbench-lamp/);
+  await expect(page.getByRole("heading", { name: "Ready when you are" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Draw names", exact: true }).first()).toHaveAttribute("href", `/o/${group.groupId}/draw`);
 });
 
-test("@mobile arrows carry the elf to every house and back without leaving the village", async ({ page, context }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("@mobile exchange links show availability at every layout size", async ({ page, context }) => {
   const group = await createGroup(context, { organizerParticipates: true });
   await page.goto(`/p/${group.organizerParticipantId}`);
-  const nav = page.getByRole("group", { name: "Explore village houses" });
-  const next = nav.getByRole("button", { name: "Next house" });
-  const previous = nav.getByRole("button", { name: "Previous house" });
-  const guide = page.locator(".village-guide");
-  await expect(previous).toBeDisabled();
-  const elfPosition = () => guide.evaluate((el) => (el as HTMLElement).offsetLeft);
-  const start = await elfPosition();
-  await next.click();
-  await expect(nav).toContainText("Post Office");
-  await expect.poll(elfPosition).toBeGreaterThan(start);
-  const middle = await elfPosition();
-  await next.click();
-  await expect(nav).toContainText("Gift House");
-  await expect(next).toBeDisabled();
-  await expect.poll(elfPosition).toBeGreaterThan(middle);
-  await previous.click();
-  await previous.click();
-  await expect(nav).toContainText("Workshop");
-  await expect(previous).toBeDisabled();
-  await expect.poll(elfPosition).toBe(start);
+  const nav = page.getByRole("navigation", { name: "Village stops" });
+  for (const width of [375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(nav).toContainText("Your envelope, after the draw");
+    await expect(nav).toContainText("Letters, after the draw");
+    await expect(nav.getByRole("link")).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await nav.screenshot({ path: test.info().outputPath(`exchange-links-${width}.png`) });
+  }
+  const wishlist = nav.getByRole("link", { name: /Gift House/ });
+  await wishlist.focus();
+  await wishlist.press("Enter");
+  await expect(page).toHaveURL(/\/profile$/);
 });
 
 test("@mobile the ribbon and stamp cutouts replay from the keyboard and settle with reduced motion", async ({ page }) => {

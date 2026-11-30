@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Barlow_Condensed, Shantell_Sans } from "next/font/google";
 import { DoorstepMemory } from "@/components/village/doorstep-memory";
-import { RoomEntrance } from "@/components/workshop/room-entrance";
 import "./globals.css";
 import "@/components/workshop/workshop-motion.css";
 
-// Font choices: design/workshop-moodboard/SPEC.md and DESIGN.md (Typography).
+// Font choices: DESIGN.md (Typography).
 // Display: Barlow Condensed 700 for short titles and signs. Body: Atkinson Hyperlegible Next, built for
 // low-vision legibility. Hand: Shantell Sans, only for the invitation and the revealed name.
 const display = Barlow_Condensed({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700"] });
@@ -26,7 +25,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         {children}
         <DoorstepMemory />
-        <RoomEntrance />
       </body>
     </html>
   );

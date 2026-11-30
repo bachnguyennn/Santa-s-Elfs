@@ -39,7 +39,7 @@ export function EnvelopeReveal({
         const e = err instanceof ApiRequestError ? err : null;
         if (e?.code === "NOT_DRAWN") return "The elves haven’t drawn names yet. You’ll get an email as soon as they do.";
         if (e?.code === "UNAUTHORIZED") return "This private link has expired. Get a new one from the “Recover my link” page.";
-        return e?.message ?? "We couldn’t reach the elves. Check your connection, then press the seal again.";
+        return e?.message ?? "We couldn’t reach the elves. Check your connection, then try opening your envelope again.";
       }}
     >
       {() =>

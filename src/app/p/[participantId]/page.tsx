@@ -6,7 +6,7 @@ import { GroupFacts, GroupRules, describeDrawing } from "@/components/group/grou
 import { DemoEmailNote } from "@/components/participant/demo-note";
 import { Button } from "@/components/ui/button";
 import { ParticipantShell } from "@/components/village/participant-shell";
-import { VillageRoute, type StreetStop } from "@/components/workshop/village-route";
+import Image from "next/image";
 import type { ParticipantHomeDTO } from "@/lib/contracts";
 import { cn } from "@/lib/utils";
 import { isUuid } from "@/server/services/groups";
@@ -20,12 +20,6 @@ export const metadata: Metadata = {
 
 const PRIVACY = "Your recipient sees your alias. The Santa who drew you sees your name.";
 
-/**
- * The participant's street: their envelope (in the Workshop), the Post Office (letters) and the Gift
- * House (wishlist), on the painted village. Every entrance is derived from the server's view of this
- * participant: a room they can't use yet is a sign that explains, not a link. The recipient's name
- * appears only after the envelope has been opened. Ordinary links sit beside the buildings.
- */
 export default async function ParticipantHomePage({ params, searchParams }: PageProps<"/p/[participantId]">) {
   const { participantId } = await params;
   const { joined } = await searchParams;
@@ -42,30 +36,27 @@ export default async function ParticipantHomePage({ params, searchParams }: Page
   const canEnterPostOffice = messaging.canMessageRecipient || messaging.hasSanta;
   const ideas = profile.wishlist.length;
 
-  const stops: StreetStop[] = [
+  const stops = [
     {
       key: "workshop",
       name: "Workshop",
       purpose: assignment.state === "none" ? (drawn ? "No envelope for you" : "Your envelope, after the draw") : "Your envelope",
       href: assignment.state === "none" ? undefined : `${base}/reveal`,
-      area: { left: 4, top: 20, width: 28, height: 52 },
-      sign: { x: 18, y: 16 },
+      illustration: "ClosedEnv",
     },
     {
       key: "post-office",
       name: "Post Office",
       purpose: canEnterPostOffice ? "Messages" : "Letters, after the draw",
       href: canEnterPostOffice ? `${base}/messages` : undefined,
-      area: { left: 38, top: 16, width: 31, height: 54 },
-      sign: { x: 54, y: 11 },
+      illustration: "FlatStampedEnv",
     },
     {
       key: "gift-house",
       name: "Gift House",
       purpose: closed ? "Wishlist (read-only)" : ideas === 0 ? "Add your first idea" : `Wishlist · ${ideas} idea${ideas === 1 ? "" : "s"}`,
       href: `${base}/profile`,
-      area: { left: 74, top: 26, width: 24, height: 46 },
-      sign: { x: 85, y: 20 },
+      illustration: "Pencil",
     },
   ];
 
@@ -83,7 +74,7 @@ export default async function ParticipantHomePage({ params, searchParams }: Page
             </p>
 
             {joined === "1" && active && (
-              <div className="mt-5 animate-unfold rounded-lg border border-paper-line bg-cream-50 p-4 shadow-[var(--shadow-paper)]">
+              <div className="mt-5 rounded-lg border border-paper-line bg-cream-50 p-4 shadow-[var(--shadow-paper)]">
                 <p className="font-bold text-ink">{me.status === "pending" ? "Request sent." : "You’re in."}</p>
                 <p className="mt-1 leading-relaxed text-ink-700">
                   We’ve emailed your private link to <strong className="break-all text-ink">{me.email}</strong>. Keep that email: it’s how you get
@@ -113,11 +104,9 @@ export default async function ParticipantHomePage({ params, searchParams }: Page
       </section>
 
       {active && (
-        <VillageRoute
-          stops={stops}
-          heading="Your street"
-          intro={
-            <p>
+        <nav aria-label="Village stops" className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-8">
+          <h2 className="font-display text-3xl font-bold text-oxblood">Your exchange</h2>
+          <p className="mt-2 max-w-prose text-ink-700">
               {closed
                 ? "The exchange has wrapped up. Your letters and wishlist are still here to read."
                 : !drawn
@@ -128,9 +117,24 @@ export default async function ParticipantHomePage({ params, searchParams }: Page
                       ? "Open your envelope to write to your person. The Santa who drew you can already write to you."
                       : "Write to your person, or answer the Santa who drew you."}{" "}
               {drawn && PRIVACY}
-            </p>
-          }
-        />
+          </p>
+          <ul className="mt-5 divide-y divide-paper-line border-y border-paper-line">
+            {stops.map((stop) => {
+              const content = <>
+                <Image src={`/art/${stop.illustration}.webp`} unoptimized width={64} height={64} alt="" className="size-14 object-contain" />
+                <span><strong className="block font-display text-2xl">{stop.name}</strong>{stop.purpose}</span>
+              </>;
+              const row = "flex items-center gap-5 px-3 py-4";
+              return (
+                <li key={stop.key}>
+                  {stop.href
+                    ? <Link id={stop.key} href={stop.href} className={cn(row, "text-teal hover:bg-teal-wash [&_strong]:underline")}>{content}</Link>
+                    : <div id={stop.key} className={cn(row, "text-ink-700")}>{content}</div>}
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
       )}
 
       {me.status === "approved" && group.status === "open" && <BeforeTheDraw home={home} base={base} />}

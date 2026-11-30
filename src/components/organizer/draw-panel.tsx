@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { ElfFigure } from "@/components/workshop/art";
-import { Sparkle, Star } from "@/components/brand/motifs";
+import { Star } from "@/components/brand/motifs";
 import { PaperSlip } from "@/components/brand/paper-slip";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -66,16 +66,8 @@ export function DrawPanel({
       <Card tone="felt" className="overflow-hidden p-6 text-center sm:p-10">
         <div className="relative mx-auto w-fit">
           <ElfFigure className="w-28 sm:w-36" />
-          {justDrew &&
-            ["-left-6 top-2 size-5", "-right-4 top-8 size-4", "left-2 -top-3 size-3", "-right-8 top-24 size-3"].map((pos, i) => (
-              <Sparkle
-                key={pos}
-                className={cn("absolute text-gold-400 opacity-0 motion-safe:animate-[sparkle_1600ms_var(--ease-out-expo)_both] motion-reduce:opacity-100", pos)}
-                style={{ animationDelay: `${200 + i * 140}ms` }}
-              />
-            ))}
         </div>
-        <PaperSlip tilt={-1.2} className={cn("mx-auto mt-2 max-w-md p-6 sm:p-8", justDrew && "motion-safe:animate-unfold")}>
+        <PaperSlip className="mx-auto mt-2 max-w-md p-6 sm:p-8">
           <h2 ref={headingRef} tabIndex={-1} className="font-display text-[clamp(1.75rem,5vw,2.25rem)] leading-tight font-bold tracking-[-0.005em] text-pine-900 outline-none">
             {status === "closed" && !justDrew ? "This exchange is closed" : "The names are drawn!"}
           </h2>

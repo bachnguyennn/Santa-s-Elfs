@@ -157,11 +157,6 @@ components:
     backgroundColor: "{colors.teal}"
     textColor: "{colors.buttercream}"
     padding: "8px 16px"
-  building-sign:
-    backgroundColor: "{colors.teal}"
-    textColor: "{colors.buttercream}"
-    rounded: "{rounded.slip}"
-    padding: "6px 12px"
 ---
 
 # Design System: SantaElf
@@ -185,8 +180,6 @@ Elevation:
 - Lifted: 0 4px 0 #d6c4a5, 0 22px 40px -18px rgb(48 28 34 / 0.55)
 - Wine button: 0 2px 0 var(--color-oxblood-deep), 0 8px 16px -10px rgb(48 28 34 / 0.6)
 - Cream button: 0 2px 0 #d9c49b, 0 10px 20px -12px rgb(0 0 0 / 0.6)
-- Sign: 0 3px 0 var(--color-walnut)
-- Cubby: inset 0 6px 10px rgb(0 0 0 / 0.35)
 Don't:
 - Don't ship a painting with baked-in text or controls, or a flattened concept image as the hero.
 - Don't set brass or persimmon as text on paper.

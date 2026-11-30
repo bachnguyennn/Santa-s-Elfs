@@ -1,15 +1,13 @@
 "use client";
 
 import { Bell, BellOff, Flag, Send } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Tabs } from "radix-ui";
 import * as React from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose } from "@/components/ui/dialog";
-/* Paper and wax for the slot letters and the postmark. */
-const C = { paper: "#FFF1CE", snow: "#FFF8E6", cranberry: "#962E40" } as const;
-const line = { stroke: "#60371E", strokeLinejoin: "round" as const, strokeLinecap: "round" as const, vectorEffect: "non-scaling-stroke" as const };
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
 import { MESSAGE_MAX_LENGTH, type MessageDTO, type Thread, type ThreadDTO } from "@/lib/contracts";
 import { formatInZone } from "@/lib/time";
@@ -29,32 +27,8 @@ interface Desk {
 }
 const deskFor = (thread: ThreadDTO): Desk => ({ thread, draft: "", sending: false, error: null, notice: null, stamped: [] });
 
-/** The elf's postmark on a letter that was just sent. Decorative. */
-function Postmark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden focusable="false">
-      <circle cx={32} cy={32} r={26} fill={C.paper} fillOpacity={0.6} stroke={C.cranberry} strokeWidth={3} />
-      <circle cx={32} cy={32} r={19} fill="none" stroke={C.cranberry} strokeWidth={1.5} />
-      <path d="M32 20l3.4 7.4 8 .8-6 5.4 1.8 7.9L32 37.4l-7.2 4.1 1.8-7.9-6-5.4 8-.8z" fill={C.cranberry} />
-    </svg>
-  );
-}
-
-function SlotLetters({ count }: { count: number }) {
-  return (
-    <span aria-hidden className="absolute inset-x-3 top-2 flex justify-center gap-1">
-      {Array.from({ length: Math.max(1, Math.min(3, count)) }).map((_, i) => (
-        <svg key={i} viewBox="0 0 40 26" className={cn("h-7 w-auto sm:h-8", i === 1 && "-translate-y-1 rotate-3", i === 2 && "-rotate-6")}>
-          <rect x={1.5} y={1.5} width={37} height={23} rx={2} fill={i ? C.paper : C.snow} {...line} strokeWidth={2} />
-          <path d="M1.5 1.5l18.5 12 18.5-12" fill="none" {...line} strokeWidth={1.5} />
-        </svg>
-      ))}
-    </span>
-  );
-}
-
 /**
- * The Post Office (REDESIGN_BRIEF.md §3): a cabinet of two mail slots, one per conversation, and the
+ * The Post Office has two mail slots, one per conversation, and the
  * counter where the active one is read and answered. Each slot is a link (replace: no history entry,
  * so Back returns to the village doorstep). This component stays mounted across slot switches and
  * keeps one Desk per conversation: its own draft, sending state, error and confirmation.
@@ -228,14 +202,13 @@ export function Mailroom({
 
   const recipient = desks.recipient?.thread;
   const santa = desks.santa?.thread;
-  const slots: { k: Thread; title: string; sub: string; letters: number }[] = [
+  const slots: { k: Thread; title: string; sub: string }[] = [
     {
       k: "recipient",
       title: recipient ? `To ${recipient.counterpartLabel}` : "To your person",
       sub: myAlias ? `You sign as ${myAlias}` : "Signed with your alias",
-      letters: recipient?.messages.length ?? 0,
     },
-    { k: "santa", title: "From your Santa", sub: santa ? `Signed ${santa.santaAlias}` : "Your Santa’s alias", letters: santa?.messages.length ?? 0 },
+    { k: "santa", title: "From your Santa", sub: santa ? `Signed ${santa.santaAlias}` : "Your Santa’s alias" },
   ];
 
   // The counter: the open conversation.
@@ -307,7 +280,7 @@ export function Mailroom({
                   >
                     {m.body}
                     {desk.stamped.includes(m.id) && (
-                      <Postmark className="absolute -top-4 -right-3 size-11 motion-safe:animate-[stamp-in_260ms_linear_both]" />
+                      <Image src="/art/FlatStampedEnv.webp" unoptimized alt="" width={36} height={28} className="ml-auto mt-1 h-6 w-9 object-contain" />
                     )}
                   </p>
                   <span className="flex items-center gap-2 px-1 text-xs text-ink-500">
@@ -379,8 +352,7 @@ export function Mailroom({
 
   return (
     <Tabs.Root value={current} onValueChange={choose} className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
-      {/* ───────── The slot cabinet: exactly two slots, one per conversation ───────── */}
-      <div className="rounded-lg bg-[linear-gradient(#1b6a62,#145851)] p-2.5 shadow-[var(--shadow-paper)] lg:sticky lg:top-6">
+      <div className="border-y border-paper-line py-2.5 lg:sticky lg:top-6">
         <Tabs.List aria-label="Mail slots" className="grid grid-cols-2 gap-2.5 lg:grid-cols-1">
           {slots.map((s) => {
             const active = s.k === current;
@@ -389,13 +361,11 @@ export function Mailroom({
                 key={s.k}
                 value={s.k}
                 className={cn(
-                  "relative flex min-h-28 flex-col justify-end rounded-md bg-teal-deep p-2.5 text-left shadow-[inset_0_6px_10px_rgb(0_0_0/0.35)] transition-transform duration-200 ease-[var(--ease-workshop)] hover:-translate-y-0.5 sm:min-h-32",
-                  "focus-visible:outline-brass",
-                  active && "ring-3 ring-brass",
+                  "flex min-h-24 flex-col items-start justify-center rounded-md px-3 py-2 text-left",
+                  active ? "bg-teal text-buttercream" : "bg-cream-50 text-teal hover:bg-teal-wash",
                 )}
               >
-                <SlotLetters count={active ? Math.max(2, s.letters) : s.letters} />
-                <span className="relative rounded-[3px] bg-brass px-2.5 py-1.5 text-ink shadow-[0_3px_6px_-2px_rgb(48_28_34/0.45)]">
+                <span>
                   <span className="block font-display text-[1.25rem] leading-tight font-bold break-words">{s.title}</span>
                   <span className="block text-sm font-bold">{s.sub}</span>
                 </span>

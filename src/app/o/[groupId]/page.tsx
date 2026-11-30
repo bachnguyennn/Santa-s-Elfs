@@ -1,9 +1,8 @@
 import Image from "next/image";
-import { ArrowRight, LampDesk } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ElfFigure } from "@/components/workshop/art";
-import { Sparkle } from "@/components/brand/motifs";
 import { PaperSlip } from "@/components/brand/paper-slip";
 import { budgetLabel, drawLabel, exchangeLabel, friendlyDrawError } from "@/components/organizer/format";
 import { Roster } from "@/components/organizer/roster";
@@ -166,16 +165,14 @@ export default async function OrganizerDashboardPage({ params, searchParams }: P
   );
 }
 
-/** The one authored moment on this screen: the group's first slip unfolds. */
 function CreatedBanner({ inviteUrl }: { inviteUrl: string }) {
   return (
-    <PaperSlip tilt={-0.6} className="relative motion-safe:animate-unfold p-5 sm:p-7">
+    <PaperSlip className="relative p-5 sm:p-7">
       <div className="flex items-start gap-4">
         <ElfFigure className="hidden w-24 shrink-0 sm:block" />
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-2 font-display text-2xl leading-tight font-bold tracking-normal text-pine-900">
             Your group is ready
-            <Sparkle className="size-5 text-gold-500 motion-safe:animate-twinkle" />
           </h2>
           <p className="mt-1 text-ink-700">Now invite your people. Send this link to everyone who should take part.</p>
           <CopyField value={inviteUrl} label="Invite link" className="mt-4" />
@@ -243,8 +240,7 @@ function NextStep({ d }: { d: OrganizerDashboardDTO }) {
       </div>
       {needed === 0 && (
         <Button asChild variant={blocked ? "secondary" : "festive"} className="w-full shrink-0 sm:w-auto">
-          <Link href={blocked ? `${base}/exclusions` : `${base}/draw`} className={d.readiness.ready ? "workbench-lamp" : undefined}>
-            {d.readiness.ready && <LampDesk aria-hidden className="size-5" />}
+          <Link href={blocked ? `${base}/exclusions` : `${base}/draw`}>
             {blocked ? "Review exclusions" : "Draw names"}
           </Link>
         </Button>
