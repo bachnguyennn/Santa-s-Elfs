@@ -14,7 +14,7 @@ export function ParticipantHeader({ places }: { places: { href: string; label: s
   const pathname = usePathname();
   return (
     <header className="relative z-20">
-      <div className="on-dark bg-oxblood text-buttercream">
+      <div className="on-dark bg-teal text-buttercream">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-8">
           <Logo tone="light" href={places[0]?.href ?? "/"} />
           <span className="inline-flex items-center gap-1.5 rounded-full border border-buttercream/30 px-3 py-1 text-sm font-bold">

@@ -49,3 +49,17 @@
 @keyframes village-footstep {
   50% { translate: 0 -5%; rotate: 2deg; }
 }
+
+/* Hold the ready pose for 180ms, pull or press, then let the cutout settle at 620ms. */
+.workshop-cutouts .cutout-action,
+.workshop-cutouts .cutout-settled,
+.workshop-cutouts[data-played="true"] .cutout-ready { opacity: 0; }
+.workshop-cutouts[data-played="true"] .cutout-settled { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .workshop-cutouts[data-played="true"] .cutout-ready { animation: paper-ready 620ms step-end; }
+  .workshop-cutouts[data-played="true"] .cutout-action { animation: paper-action 620ms step-end; }
+  .workshop-cutouts[data-played="true"] .cutout-settled { animation: paper-settle 620ms step-end; }
+}
+@keyframes paper-ready { 0% { opacity: 1; } 29%, 100% { opacity: 0; } }
+@keyframes paper-action { 0% { opacity: 0; } 29% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes paper-settle { 0% { opacity: 0; } 100% { opacity: 1; } }

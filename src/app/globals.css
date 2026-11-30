@@ -262,18 +262,24 @@ body {
   }
 }
 
-/* The Gift House elf nods once after a successful save. */
-@keyframes elf-nod {
-  0%,
-  100% {
-    transform: rotate(0deg);
+/* The corner is 7/24 of the way along the stroke. Both layers run on one clock. */
+@media (prefers-reduced-motion: no-preference) {
+  .wishlist-check-ink {
+    stroke-dasharray: 1;
+    animation: wishlist-ink 420ms linear both;
   }
-  35% {
-    transform: rotate(9deg) translateY(1px);
+  .wishlist-check-pencil {
+    animation: wishlist-pencil 420ms linear both;
   }
-  65% {
-    transform: rotate(-3deg);
-  }
+}
+@keyframes wishlist-ink {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes wishlist-pencil {
+  from { transform: translate(4px, 19px); }
+  29.1667% { transform: translate(11px, 26px); }
+  to { transform: translate(28px, 9px); }
 }
 
 /* The postmark on a letter the server accepted (SPEC): falls 150 ms, compresses 5% for 50 ms, settles in 60 ms. */

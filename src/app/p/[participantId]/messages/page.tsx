@@ -71,7 +71,7 @@ export default async function MessagesPage({ params, searchParams }: PageProps<"
 
   return (
     <ParticipantShell participantId={participantId} className="bg-parchment">
-      <RoomHeader art="post-office" position="24% 46%" title="Post Office">
+      <RoomHeader illustration="FlatStampedEnv" title="Post Office">
         Your letters, {home.participant.name}. Pick a slot to read and reply.
       </RoomHeader>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">

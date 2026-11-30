@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { IllustratedAction } from "@/components/workshop/illustrated-action";
+import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/ui/page-shell";
 import { WorkshopEntranceLink } from "@/components/workshop/door-entry";
@@ -31,29 +32,21 @@ export default function Home() {
       <SkipLink />
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
-        {/* ───────── The Workshop bench: Santa and the elf pull the ribbon tight ───────── */}
-        <section aria-labelledby="hero-title" className="on-dark relative overflow-hidden bg-oxblood text-buttercream">
-          <div className="relative mx-auto max-w-[1672px]">
-            <div className="relative z-10 px-4 pt-6 pb-2 sm:px-8 sm:pt-10 xl:absolute xl:inset-y-0 xl:left-0 xl:flex xl:w-[34%] xl:flex-col xl:justify-start xl:pt-[6.5%] xl:pr-0 xl:pb-0 xl:pl-[4%]">
-              <h1 id="hero-title" className="font-display text-[clamp(2.75rem,11vw,3.5rem)] leading-[0.92] font-bold [text-wrap:balance] sm:text-[clamp(3.5rem,8vw,5.5rem)] xl:text-[min(5.6vw,5.5rem)]">
-                Secret Santa starts here.
+        <section aria-labelledby="hero-title" className="border-b-[6px] border-teal bg-buttercream text-oxblood">
+          <div className="mx-auto grid max-w-[76rem] items-center gap-9 px-5 py-8 sm:px-8 lg:min-h-[38rem] lg:grid-cols-[1fr_0.95fr] lg:gap-12 lg:py-16">
+            <div>
+              <h1 id="hero-title" className="font-display text-[clamp(4rem,8vw,6.55rem)] leading-[1] font-bold">
+                Secret Santa <span className="block">starts here.</span>
               </h1>
-              <p className="mt-4 max-w-[34ch] text-lg leading-snug text-buttercream/90 sm:text-xl">
+              <p className="mt-5 max-w-[42ch] text-lg leading-snug text-teal sm:text-[1.375rem]">
                 Start a group, share one invite link, and the elves draw names. Free, no accounts, for 3 to 20 people.
               </p>
-              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-                <WorkshopEntranceLink className={cn(buttonVariants({ variant: "light", size: "lg" }), "w-full shrink-0 sm:w-auto")}>Start a group</WorkshopEntranceLink>
-                <p className="max-w-[30ch] text-base leading-snug text-buttercream">
-                  Invited already? Use the private link in your email. Lost it?{" "}
-                  <Link href="/recover" className="font-bold whitespace-nowrap underline decoration-brass decoration-2 underline-offset-4">
-                    Get it again
-                  </Link>
-                </p>
-              </div>
+              <WorkshopEntranceLink className={cn(buttonVariants({ variant: "primary", size: "lg" }), "mt-7")}>Start a group</WorkshopEntranceLink>
             </div>
-            <div className="relative overflow-hidden xl:overflow-visible">
-              {/* Phones: a crop that keeps Santa (from ~9%) and the elf (to ~93%) both inside the frame. */}
-              <WorkshopScene className="-ml-[10%] w-[112%] sm:-ml-[4%] sm:w-[108%] xl:ml-0 xl:w-full" />
+            <div className="relative mx-auto aspect-[1.16] w-full max-w-[32rem]">
+              <div className="absolute inset-y-0 left-[9%] aspect-square rounded-full bg-[#ecd5a2]" />
+              <Image src="/art/SantaStanding.webp" alt="" width={340} height={435} unoptimized loading="eager" className="absolute top-0 left-0 h-full w-[52%] object-contain" />
+              <IllustratedAction scene="ribbon" />
             </div>
           </div>
         </section>
@@ -77,6 +70,7 @@ export default function Home() {
                         {s.title}
                       </h3>
                       <p className="mt-1 leading-relaxed text-ink-700">{s.body}</p>
+                      {i === 1 && <Image src="/art/OpenFilledEnv.webp" alt="" unoptimized width={112} height={88} className="mt-3 h-20 w-28 object-contain" />}
                     </div>
                   </li>
                 ))}
@@ -98,6 +92,7 @@ export default function Home() {
         </section>
 
         {/* ───────── Then the village: where everything lives ───────── */}
+        <WorkshopScene className="mx-auto w-full max-w-5xl" />
         <VillageRoute
           heading="Follow the ribbon"
           intro={

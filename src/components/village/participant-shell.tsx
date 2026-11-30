@@ -1,7 +1,7 @@
 import * as React from "react";
 import { SiteFooter, SkipLink } from "@/components/ui/page-shell";
 import { cn } from "@/lib/utils";
-import { SceneBanner, type ArtName } from "@/components/workshop/art";
+import { PostalBanner } from "@/components/workshop/art";
 import { ParticipantHeader } from "./participant-header";
 
 /** The participant's places. Rejected or removed participants only keep their village page. */
@@ -40,24 +40,22 @@ export function ParticipantShell({
   );
 }
 
-/** An interior's entrance: a crop of the room's painting with the room name on a scrim. */
+/** The illustrated heading shared by the participant rooms. */
 export function RoomHeader({
-  art,
-  position,
+  illustration,
   title,
   children,
 }: {
-  art: ArtName;
-  position?: string;
+  illustration: "ElfWave" | "FlatStampedEnv";
   title: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
-    <SceneBanner name={art} position={position} className="h-[clamp(12rem,26vw,19rem)]">
+    <PostalBanner illustration={illustration}>
       <div className="min-w-0">
         <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] leading-[0.95] font-bold break-words [text-wrap:balance]">{title}</h1>
-        {children && <div className="mt-1.5 max-w-[56ch] text-[0.9375rem] text-buttercream/90 sm:text-lg">{children}</div>}
+        {children && <div className="mt-1.5 max-w-[56ch] text-[0.9375rem] text-teal sm:text-lg">{children}</div>}
       </div>
-    </SceneBanner>
+    </PostalBanner>
   );
 }

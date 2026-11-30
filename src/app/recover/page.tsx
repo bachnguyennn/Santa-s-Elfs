@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { isEmailSimulated } from "@/components/participant/demo-note";
 import { RecoverForm } from "@/components/participant/recover-form";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/ui/page-shell";
-import { SceneBanner } from "@/components/workshop/art";
+import { PostalBanner } from "@/components/workshop/art";
 
 export const metadata: Metadata = {
   title: "Recover your private link",
@@ -20,12 +20,12 @@ export default async function RecoverPage() {
       <SkipLink />
       <SiteHeader action={<span />} />
       <main id="main" tabIndex={-1} className="flex-1 bg-parchment pb-16 outline-none">
-        <SceneBanner name="post-office" position="80% 78%" className="h-[clamp(14rem,30vw,22rem)]">
+        <PostalBanner illustration="FlatStampedEnv">
           <div>
             <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] leading-[0.95] font-bold">Recover your private link</h1>
-            <p className="mt-2 max-w-[44ch] text-lg text-buttercream/90">The Post Office emails a fresh link for every group you’re in, organizing or taking part.</p>
+            <p className="mt-2 max-w-[44ch] text-lg text-teal">The Post Office emails a fresh link for every group you’re in, organizing or taking part.</p>
           </div>
-        </SceneBanner>
+        </PostalBanner>
         <div className="mx-auto w-full max-w-xl px-4 pt-8 sm:px-8 sm:pt-10">
           <div className="rounded-lg border border-paper-line bg-cream-50 p-6 shadow-[var(--shadow-paper)] sm:p-8">
             <RecoverForm demoMode={demoMode} />

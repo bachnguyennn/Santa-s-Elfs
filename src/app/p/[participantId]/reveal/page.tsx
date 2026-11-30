@@ -4,7 +4,7 @@ import { EnvelopeReveal } from "@/components/reveal/envelope-reveal";
 import { Button } from "@/components/ui/button";
 import { StatusPage } from "@/components/ui/status-page";
 import { ParticipantShell } from "@/components/village/participant-shell";
-import { SceneBanner } from "@/components/workshop/art";
+import { PostalBanner } from "@/components/workshop/art";
 import { formatDateOnly } from "@/lib/time";
 import { participantPage } from "@/server/page-auth";
 import { getParticipantHome, getRecipientView } from "@/server/services/participant";
@@ -49,17 +49,17 @@ export default async function RevealPage({ params }: PageProps<"/p/[participantI
 
   return (
     <ParticipantShell participantId={participantId} className="bg-parchment">
-      <SceneBanner name="writing-desk" position="70% 62%" className="h-[clamp(12rem,26vw,19rem)]">
+      <PostalBanner illustration={view ? "OpenEmptyEnv" : "ClosedEnv"}>
         <div>
           <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] leading-[0.95] font-bold [text-wrap:balance]">
             {view ? `Your envelope, ${me.name}` : `${me.name}, your envelope has arrived`}
           </h1>
-          <p className="mt-1.5 text-lg text-buttercream/90">
+          <p className="mt-1.5 text-lg text-teal">
             {group.name}
             {group.exchangeDate ? ` · exchange ${formatDateOnly(group.exchangeDate)}` : ""}
           </p>
         </div>
-      </SceneBanner>
+      </PostalBanner>
       <div className="relative mx-auto max-w-3xl overflow-x-clip px-4 pt-10 pb-16 sm:px-8">
         <EnvelopeReveal participantId={participantId} participantName={me.name} initialView={view} />
       </div>

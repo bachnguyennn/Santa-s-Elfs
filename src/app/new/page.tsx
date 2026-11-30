@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader, SkipLink } from "@/components/ui/page-shell";
-import { SceneBanner } from "@/components/workshop/art";
+import { PostalBanner } from "@/components/workshop/art";
 import { WorkshopDesk } from "./workshop-desk";
 
 export const metadata: Metadata = {
@@ -15,12 +15,12 @@ export default function NewGroupPage() {
       <SkipLink />
       <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 bg-parchment pb-16 outline-none">
-        <SceneBanner name="writing-desk" position="62% 70%" className="h-[clamp(15rem,32vw,24rem)]">
-          <div className="pb-12 lg:pb-24">
+        <PostalBanner illustration="stamp-action">
+          <div className="max-w-prose">
             <h1 className="font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95] font-bold">Start a group</h1>
-            <p className="mt-2 max-w-[32ch] text-lg text-buttercream/90">A couple of minutes at the desk. No account, and you can change everything later.</p>
+            <p className="mt-2 max-w-[32ch] text-lg text-teal">A couple of minutes at the desk. No account, and you can change everything later.</p>
           </div>
-        </SceneBanner>
+        </PostalBanner>
         <WorkshopDesk />
       </main>
       <SiteFooter />

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GroupFacts, GroupRules, formatBudget } from "@/components/group/group-facts";
@@ -62,6 +63,7 @@ export default async function InvitePage({ params }: PageProps<"/j/[code]">) {
           <section aria-labelledby="invite-title" className="relative z-10 -mt-14 sm:-mt-20">
             <div className="relative rounded-[4px] bg-[linear-gradient(120deg,#fff4d6,#f3e0b8)] px-5 pt-7 pb-7 shadow-[0_2px_0_#d6c4a5,4px_14px_30px_-12px_rgb(51_9_20/0.55)] sm:px-8 sm:pt-8">
               <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] rounded-t-[4px] bg-[repeating-linear-gradient(120deg,#962e40_0_8px,#fff0cc_8px_16px,#145851_16px_24px,#fff0cc_24px_32px)]" />
+              <Image src="/art/SantaWave.webp" width={76} height={88} alt="" unoptimized className="float-right mb-2 ml-3 h-20 w-16 object-contain" />
               <p className="text-ink-700">
                 <strong className="font-bold text-ink">{group.organizerName}</strong> invited you to their Secret Santa
               </p>

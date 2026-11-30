@@ -54,3 +54,35 @@ test("@mobile arrows carry the elf to every house and back without leaving the v
   await expect(previous).toBeDisabled();
   await expect.poll(elfPosition).toBe(start);
 });
+
+test("@mobile the ribbon and stamp cutouts replay from the keyboard and settle with reduced motion", async ({ page }) => {
+  for (const scene of [
+    { route: "/", button: "Pull the ribbon", settled: "ElfPostPull" },
+    { route: "/new", button: "Stamp the envelope", settled: "FlatStampedEnv" },
+  ]) {
+    for (const preference of ["no-preference", "reduce"] as const) {
+      await page.emulateMedia({ reducedMotion: preference });
+      await page.goto(scene.route);
+      const button = page.getByRole("button", { name: scene.button, exact: true });
+      const poses = button.locator(".workshop-cutouts");
+      await expect(poses.locator(".cutout-ready")).toHaveCSS("opacity", "1");
+      for (const key of ["Enter", "Space"]) {
+        await button.press(key);
+        if (preference === "no-preference") {
+          // Inspect the middle drawing at a deterministic point in the sequence.
+          const middle = await poses.evaluate(element => {
+            const animations = element.getAnimations({ subtree: true });
+            for (const animation of animations) animation.currentTime = 320;
+            return getComputedStyle(element.querySelector(".cutout-action")!).opacity;
+          });
+          expect(middle).toBe("1");
+        }
+        await expect(poses.locator(".cutout-settled")).toHaveCSS("opacity", "1");
+        await expect(poses.locator(".cutout-settled img")).toHaveAttribute("src", `/art/${scene.settled}.webp`);
+        if (preference === "reduce") await expect(poses.locator(".cutout-action")).toHaveCSS("animation-name", "none");
+        await expect(button).toBeFocused();
+      }
+      await expect.poll(() => poses.locator("img").evaluateAll(images => images.every(img => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    }
+  }
+});

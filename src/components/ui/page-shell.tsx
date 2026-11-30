@@ -48,7 +48,7 @@ export function SkipLink() {
 
 export function SiteHeader({ action, tone = "light" }: { action?: React.ReactNode; tone?: "light" | "felt" }) {
   return (
-    <header className={cn("on-dark bg-oxblood text-buttercream", tone === "felt" && "bg-oxblood-deep")}>
+    <header className={cn("on-dark bg-teal text-buttercream", tone === "felt" && "bg-oxblood-deep")}>
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2 sm:px-8">
         <Logo tone="light" />
         {action ?? (
@@ -64,7 +64,7 @@ export function SiteHeader({ action, tone = "light" }: { action?: React.ReactNod
 export function SiteFooter({ showHome = true }: { tone?: "light" | "felt"; showHome?: boolean }) {
   // One footer everywhere: deep oxblood ground, buttercream text.
   return (
-    <footer className="on-dark mt-auto bg-oxblood-deep text-buttercream">
+    <footer className="on-dark mt-auto bg-teal-deep text-buttercream">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p className="max-w-prose">SantaElf is free and needs no account. Groups are deleted automatically 60 days after the exchange.</p>
         <nav aria-label="Footer" className="shrink-0">

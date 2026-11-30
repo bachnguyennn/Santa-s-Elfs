@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowRight, LampDesk } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -211,6 +212,7 @@ function NextStep({ d }: { d: OrganizerDashboardDTO }) {
     const opened = approved.filter((p) => p.revealed).length;
     return (
       <Bench>
+        <Image src="/art/SantaSack.webp" alt="" width={108} height={108} unoptimized className="float-right ml-2 h-20 w-20 object-contain" />
         <h2 className="font-display text-[1.9rem] leading-tight font-bold tracking-normal text-oxblood">The names are drawn</h2>
         <p className="mt-1.5 text-midnight-soft">
           {opened === approved.length

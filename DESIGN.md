@@ -165,6 +165,11 @@ components:
 
 # Design System: SantaElf
 
+## North Pole Post update
+
+The editable [desktop and mobile designs](https://www.figma.com/design/i48UFCtzrDzR4dg4GxNJB9) guide the landing, setup and sealed-envelope screens. The masthead uses teal. On the landing page, Santa stands beside an elf wrapping a gift against a round paper-coloured backdrop. Pressing the ribbon plays the supplied ready, pull and seated poses. At the setup desk, pressing the stamper seals an envelope. Both controls are replayable, and reduced motion shows the final pose immediately. Interior headings sit on buttercream paper with an oxblood title and a separate illustration. Use the stamper for organizing, the sealed envelope for correspondence and the elf for wishlists. Keep interaction labels in HTML. The painted bench and village follow the landing introduction.
+
+
 ## Overview
 
 **Creative North Star: "Through the Door"**

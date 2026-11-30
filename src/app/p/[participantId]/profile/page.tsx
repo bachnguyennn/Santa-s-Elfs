@@ -27,7 +27,7 @@ export default async function ProfilePage({ params }: PageProps<"/p/[participant
 
   return (
     <ParticipantShell participantId={participantId} className="bg-parchment">
-      <RoomHeader art="gift-house" position="28% 52%" title="Gift House">
+      <RoomHeader illustration="ElfWave" title="Gift House">
         Your wishlist and a few words about you. Only the person who draws your name sees this, after the drawing.
       </RoomHeader>
       <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-10">

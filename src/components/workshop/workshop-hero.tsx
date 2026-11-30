@@ -85,7 +85,7 @@ export function WorkshopScene({ className, children }: { className?: string; chi
 
   return (
     <div className={cn("relative aspect-[1672/941]", className)}>
-      <ArtImage name="workshop-plate" priority sizes="(min-width: 1280px) 100vw, 120vw" className="absolute inset-0 size-full" />
+      <ArtImage name="workshop-plate" sizes="(min-width: 1024px) 1024px, 100vw" className="absolute inset-0 size-full" />
       <FrostedWindow />
       <svg viewBox="0 0 1672 941" className="pointer-events-none absolute inset-0 size-full" aria-hidden focusable="false">
         <defs>
@@ -114,13 +114,13 @@ export function WorkshopScene({ className, children }: { className?: string; chi
         ref={elfRef}
         src="/art/ribbon-elf-640.webp"
         srcSet="/art/ribbon-elf-320.webp 320w, /art/ribbon-elf-640.webp 640w"
-        sizes="(min-width: 1280px) 16vw, 19vw"
+        sizes="(min-width: 1024px) 164px, 16vw"
         width={1312}
         height={1199}
         alt=""
         aria-hidden
         draggable={false}
-        fetchPriority="high"
+        loading="lazy"
         className="pointer-events-none absolute origin-[45%_97%] select-none"
         style={{ left: `${ELF_LEFT}%`, top: `${ELF_TOP}%`, width: `${ELF_W}%` }}
       />

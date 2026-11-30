@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
 import { INTERESTS_MAX, WISHLIST_MAX_ITEMS, profileSchema, type ProfileDTO, type ProfileInput } from "@/lib/contracts";
@@ -55,8 +55,7 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
   const [state, setState] = React.useState<State>(() => fromDTO(initial));
   const [saved, setSaved] = React.useState(() => snapshot(fromDTO(initial)));
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  /** Bumps on each successful save so the elf nods once per save. */
-  const [savedCount, setSavedCount] = React.useState(0);
+  const inFlight = React.useRef(false);
   const [formError, setFormError] = React.useState<string>();
   const [justSaved, setJustSaved] = React.useState(false);
   const [pending, setPending] = React.useState(false);
@@ -111,7 +110,7 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (readOnly) return;
+    if (readOnly || inFlight.current || !dirty) return;
     setFormError(undefined);
     // Drop completely empty wishlist rows instead of failing on them.
     const cleaned: State = { ...state, wishlist: state.wishlist.filter((w) => w.name.trim() || w.description.trim() || w.url.trim()) };
@@ -125,14 +124,19 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
       return;
     }
     setErrors({});
+    inFlight.current = true;
+    setJustSaved(false);
     setPending(true);
     try {
       const res = await apiFetch<ProfileDTO>(`/api/p/${participantId}/profile`, { method: "PUT", body: parsed.data });
       const next = fromDTO(res);
-      setState(next);
+      // Keep newer typing and preserve input identity when the server normalizes a row.
+      setState(current => current === cleaned ? {
+        ...next,
+        wishlist: next.wishlist.map((row, i) => ({ ...row, key: cleaned.wishlist[i]?.key ?? row.key })),
+      } : current);
       setSaved(snapshot(next));
       setJustSaved(true);
-      setSavedCount((n) => n + 1);
     } catch (err) {
       if (err instanceof ApiRequestError && Object.keys(err.fields).length) {
         setErrors(err.fields);
@@ -143,6 +147,7 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
         setFormError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       }
     } finally {
+      inFlight.current = false;
       setPending(false);
     }
   }
@@ -355,11 +360,10 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
             </p>
           )}
           <div className="flex items-center justify-between gap-4">
-            <p role="status" className="flex min-w-0 items-center gap-2 text-sm">
-              {justSaved && !dirty ? (
+            <p role="status" aria-atomic="true" className="flex min-h-11 min-w-0 items-center gap-2 text-sm">
+              {pending ? "Saving…" : justSaved && !dirty ? (
                 <span className="inline-flex items-center gap-1.5 font-bold text-evergreen">
-                  <NoddingElf key={savedCount} />
-                  <Check className="size-4" aria-hidden /> Saved
+                  <PencilCheck /> Saved
                 </span>
               ) : dirty ? (
                 <span className="font-bold text-gold-700">Unsaved changes</span>
@@ -367,8 +371,8 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
                 <span className="text-ink-500">All changes saved</span>
               )}
             </p>
-            <Button type="submit" variant="primary" loading={pending} disabled={!dirty && !pending}>
-              {pending ? "Saving…" : "Save profile"}
+            <Button type="submit" variant="primary" aria-busy={pending} aria-disabled={pending || !dirty} className="min-w-32 aria-disabled:opacity-65">
+              {pending ? "Saving…" : formError ? "Retry save" : "Save profile"}
             </Button>
           </div>
         </div>
@@ -377,16 +381,15 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
   );
 }
 
-/** The Gift House elf nods once when the wishlist is saved. Decorative; the "Saved" text carries the meaning. */
-function NoddingElf() {
+/** Both the ink and pencil follow the same two line segments. */
+function PencilCheck() {
   return (
-    <svg viewBox="0 0 40 40" className="size-8 origin-bottom motion-safe:animate-[elf-nod_700ms_var(--ease-out-quint)_1]" aria-hidden focusable="false">
-      <path d="M9 22c-4-1-7-4-9-6 1 6 4 10 9 11zM31 22c4-1 7-4 9-6-1 6-4 10-9 11z" fill="#F2C6A0" stroke="#301C22" strokeWidth={1.5} strokeLinejoin="round" />
-      <circle cx={20} cy={24} r={12} fill="#F2C6A0" stroke="#301C22" strokeWidth={1.5} />
-      <path d="M15.5 23.5q1.5-1.6 3 0M21.5 23.5q1.5-1.6 3 0" fill="none" stroke="#301C22" strokeWidth={1.5} strokeLinecap="round" />
-      <path d="M16.5 28.5q3.5 3 7 0" fill="none" stroke="#301C22" strokeWidth={1.5} strokeLinecap="round" />
-      <path d="M8 17c1-8 9-14 18-14 4 0 8 1 9 4-5 1-8 4-8 8z" fill="#145851" stroke="#301C22" strokeWidth={1.5} strokeLinejoin="round" />
-      <path d="M7 15.5c9-2.5 18-2.5 26 0V19c-8-2.5-17-2.5-26 0z" fill="#962E40" stroke="#301C22" strokeWidth={1.5} strokeLinejoin="round" />
+    <svg viewBox="0 -8 64 44" width="64" height="44" aria-hidden="true" focusable="false">
+      <path className="wishlist-check-ink" d="M4 19 L11 26 L28 9" pathLength="1"
+        fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <g className="wishlist-check-pencil" transform="translate(28 9)">
+        <image href="/art/Pencil.webp" width="32" height="14.25" transform="rotate(-45)" />
+      </g>
     </svg>
   );
 }
