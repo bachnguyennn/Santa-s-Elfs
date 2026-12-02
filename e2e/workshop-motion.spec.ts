@@ -49,6 +49,8 @@ test("@mobile exchange links show availability at every layout size", async ({ p
   await wishlist.focus();
   await wishlist.press("Enter");
   await expect(page).toHaveURL(/\/profile$/);
+  await page.getByRole("link", { name: "SantaElf home" }).click();
+  await expect(page).toHaveURL(url => url.pathname === "/");
 });
 
 test("@mobile the ribbon and stamp cutouts replay from the keyboard and settle with reduced motion", async ({ page }) => {
