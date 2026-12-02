@@ -8,6 +8,9 @@ import {
   newPerson,
   revealViaUi,
   test,
+  createGroup,
+  waitForEmail,
+  privateLink,
 } from "./helpers";
 import type { ThreadDTO } from "../src/lib/contracts";
 
@@ -86,4 +89,16 @@ test.describe("A: three friends complete a normal exchange", () => {
     ]);
     for (const p of people) await p.context.close();
   });
+});
+
+
+test("one organizer welcome link opens both of the host’s pages on a fresh device", async ({ context, browser }) => {
+  const group = await createGroup(context, { organizerParticipates: true });
+  const welcome = await waitForEmail(context.request, group.input.organizerEmail, /is ready/);
+  const host = await newPerson(browser);
+  await host.page.goto(privateLink(welcome));
+  await expect(host.page).toHaveURL(new RegExp(`/o/${group.groupId}$`));
+  await host.page.getByRole("link", { name: "Open my participant page" }).click();
+  await expect(host.page).toHaveURL(new RegExp(`/p/${group.organizerParticipantId}$`));
+  await expect(host.page.getByRole("heading", { name: `Hi, ${group.input.organizerName}` })).toBeVisible();
 });

@@ -18,10 +18,10 @@ export function organizerWelcome(p: { groupName: string; link: string }): EmailC
       <Layout preview="Your organizer dashboard link is inside." heading="Your group is ready">
         <P>
           You&apos;ve created <strong>{p.groupName}</strong>. Open your organizer dashboard to share the invite link,
-          approve requests and draw names.
+          approve requests and draw names. If you’re taking part, you can open your own participant page there too.
         </P>
         <CtaButton href={p.link}>Open organizer dashboard</CtaButton>
-        <P>Keep this link private: anyone who has it can manage your group.</P>
+        <P>Anyone with this link can manage your group. To invite guests, share the invite link from your dashboard.</P>
       </Layout>
     ),
   };

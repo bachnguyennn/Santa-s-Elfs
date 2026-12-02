@@ -160,12 +160,6 @@ export async function createGroup(db: Db, input: CreateGroupInput): Promise<Crea
         [groupId, v.organizerName, v.organizerEmail],
       );
       const token = await issueToken(t, { kind: "participant", groupId, participantId: p.id });
-      await enqueueEmail(
-        t,
-        v.organizerEmail,
-        { template: "participant_welcome", groupId, participantId: p.id },
-        `participant_welcome:${p.id}`,
-      );
       organizerParticipant = { participantId: p.id, token };
     }
 

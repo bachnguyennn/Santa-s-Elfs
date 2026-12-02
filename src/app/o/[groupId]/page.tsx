@@ -126,7 +126,7 @@ export default async function OrganizerDashboardPage({ params, searchParams }: P
         {d.organizerParticipantId && (
           <Button asChild variant="secondary" className="w-full">
             <Link href={`/p/${d.organizerParticipantId}`}>
-              Your own village page <ArrowRight aria-hidden />
+              Open my participant page <ArrowRight aria-hidden />
             </Link>
           </Button>
         )}
@@ -177,7 +177,7 @@ function CreatedBanner({ inviteUrl }: { inviteUrl: string }) {
           <p className="mt-1 text-ink-700">Share this link with the people you’d like to invite.</p>
           <CopyField value={inviteUrl} label="Invite link" className="mt-4" />
           <p className="mt-4 rounded-xl bg-gold-200/60 px-4 py-3 text-sm text-ink-900">
-            Your private organizer link was emailed to you — keep it safe; it’s how you get back here.
+            We emailed you a private link to this dashboard. Keep that one for yourself.
           </p>
         </div>
       </div>

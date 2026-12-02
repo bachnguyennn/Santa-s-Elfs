@@ -66,7 +66,7 @@ describe("createGroup", () => {
     expect(ps).toEqual([{ status: "approved", is_organizer: true, email: "olive@example.com" }]);
     const t = await resolveToken(db, res.organizerParticipant!.token);
     expect(t).toMatchObject({ kind: "participant", participantId: res.organizerParticipant!.participantId });
-    expect((await emailJobs(db, res.groupId)).map((j) => j.template).sort()).toEqual(["organizer_welcome", "participant_welcome"]);
+    expect((await emailJobs(db, res.groupId)).map((j) => j.template).sort()).toEqual(["organizer_welcome"]);
     const preview = await getInvitePreview(db, res.inviteCode);
     expect(preview?.approvedCount).toBe(1);
   });
@@ -118,9 +118,9 @@ describe("organizer dashboard & settings", () => {
     expect(d.pendingCount).toBe(1);
     expect(d.participants).toHaveLength(4);
     expect(d.organizerParticipantId).toBe(res.organizerParticipant!.participantId);
-    expect(d.participants[0].lastEmail?.template).toBe("participant_welcome");
+    expect(d.participants.find((p) => p.id === d.organizerParticipantId)?.lastEmail).toBeNull();
     expect(d.participants.every((p) => p.revealed === null)).toBe(true);
-    expect(d.emails.pending).toBe(2);
+    expect(d.emails.pending).toBe(1);
     expect(d.inviteUrl).toMatch(new RegExp(`/j/${res.inviteCode}$`));
     expect(d.readiness.approvedCount).toBe(3);
     expect(d.group.organizerEmail).toBe("olive@example.com");

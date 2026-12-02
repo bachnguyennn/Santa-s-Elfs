@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb } from "../helpers/db";
 import { insertGroup, insertParticipants } from "../helpers/fixtures";
-import { emailJobs } from "../helpers/services";
+import { createGroup } from "@/server/services/groups";
+import { emailJobs, groupInput } from "../helpers/services";
 import { authenticateOrganizer, authenticateParticipant, issueToken, revokeParticipantTokens } from "@/server/tokens";
 import { joinGroup, recoverLinks } from "@/server/services/enrollment";
 
@@ -87,6 +88,15 @@ describe("recoverLinks", () => {
     await db.query(`delete from email_jobs`);
     await recoverLinks(db, { email: "ann@example.com" });
     expect((await emailJobs(db)).filter((j) => j.template === "participant_recovery")).toHaveLength(2);
+  });
+
+  it("sends one organizer recovery email when the organizer also participates", async () => {
+    const group = await createGroup(db, groupInput({ organizerParticipates: true }));
+    for (const inviteCode of [undefined, group.inviteCode]) {
+      await db.query(`delete from email_jobs`);
+      await recoverLinks(db, { email: "olive@example.com", inviteCode });
+      expect((await emailJobs(db, group.groupId)).map(job => job.template)).toEqual(["organizer_recovery"]);
+    }
   });
 
   it("does not recover removed / rejected participants and silently rate limits", async () => {

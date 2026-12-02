@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/server/db";
-import { resolveToken } from "@/server/tokens";
+import { issueToken, resolveToken } from "@/server/tokens";
 import { clientKey, rateLimit } from "@/server/rateLimit";
 import { setOrganizerSession, setParticipantSession } from "@/server/auth";
 import { AppError } from "@/server/errors";
@@ -32,7 +32,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string }
       return go(`/p/${t.participantId}`);
     }
     if (t?.kind === "organizer") {
+      const ownSession = await db.tx(async (tx) => {
+        const [own] = await tx.query<{ id: string }>(
+          `select id from participants where group_id = $1 and is_organizer and status = 'approved' for update`,
+          [t.groupId],
+        );
+        if (!own) return null;
+        const participantToken = await issueToken(tx, { kind: "participant", groupId: t.groupId, participantId: own.id });
+        return { id: own.id, token: participantToken };
+      });
       await setOrganizerSession(t.groupId, token);
+      if (ownSession) await setParticipantSession(ownSession.id, ownSession.token);
       return go(`/o/${t.groupId}`);
     }
     return go("/expired");

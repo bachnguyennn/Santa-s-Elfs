@@ -178,13 +178,13 @@ export async function recoverLinks(db: Db, input: RecoverInput): Promise<void> {
       groups = await t.query(`select id from groups where invite_code = $1 and organizer_email = $2`, [inviteCode, email]);
       participants = await t.query(
         `select p.id, p.group_id, p.email from participants p join groups g on g.id = p.group_id
-          where g.invite_code = $1 and p.email = $2 and p.status in ('pending', 'approved')`,
+          where g.invite_code = $1 and p.email = $2 and not p.is_organizer and p.status in ('pending', 'approved')`,
         [inviteCode, email],
       );
     } else {
       groups = await t.query(`select id from groups where organizer_email = $1 order by created_at desc limit 10`, [email]);
       participants = await t.query(
-        `select id, group_id, email from participants where email = $1 and status in ('pending', 'approved')
+        `select id, group_id, email from participants where email = $1 and not is_organizer and status in ('pending', 'approved')
           order by created_at desc limit 10`,
         [email],
       );
