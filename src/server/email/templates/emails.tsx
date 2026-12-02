@@ -136,8 +136,8 @@ export function assignmentReady(p: { link: string }): EmailContent {
     subject: ASSIGNMENT_SUBJECT,
     element: (
       <Layout preview="Your Secret Santa assignment is ready." heading="The elves have finished drawing names!">
-        <P>Open your Christmas card to find out who you’re buying for.</P>
-        <CtaButton href={p.link}>Open my Christmas card</CtaButton>
+        <P>Your envelope has the name of the person you’re buying for.</P>
+        <CtaButton href={p.link}>Open my envelope</CtaButton>
       </Layout>
     ),
   };
@@ -150,7 +150,7 @@ export function newMessage(p: { thread: "recipient" | "santa"; link: string }): 
     subject: `${headline} 💌`,
     element: (
       <Layout preview={headline} heading={headline}>
-        <P>Open your Secret Santa page and head to Messages to read it and reply.</P>
+        <P>You can read it and reply in Messages on your Secret Santa page.</P>
         <CtaButton href={p.link}>Read message</CtaButton>
       </Layout>
     ),

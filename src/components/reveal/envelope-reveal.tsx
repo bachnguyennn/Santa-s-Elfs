@@ -37,9 +37,9 @@ export function EnvelopeReveal({
       }}
       errorMessage={(err) => {
         const e = err instanceof ApiRequestError ? err : null;
-        if (e?.code === "NOT_DRAWN") return "The elves haven’t drawn names yet. You’ll get an email as soon as they do.";
+        if (e?.code === "NOT_DRAWN") return "Names haven’t been drawn yet. We’ll email you when your envelope is ready.";
         if (e?.code === "UNAUTHORIZED") return "This private link has expired. Get a new one from the “Recover my link” page.";
-        return e?.message ?? "We couldn’t reach the elves. Check your connection, then try opening your envelope again.";
+        return e?.message ?? "We couldn’t load your letter. Check your connection and try again.";
       }}
     >
       {() =>

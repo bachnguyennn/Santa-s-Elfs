@@ -12,16 +12,16 @@ export const metadata: Metadata = {
 
 /** Each step is shown by the object it involves; the draw is the closing payoff, set apart below. */
 const STEPS = [
-  { title: "Start a group", body: "Name it, set a budget and pick the exchange date. We email you a private organizer link.", art: "Pencil" },
-  { title: "Share one invite link", body: "Paste it in the group chat. Approve each person first if you like.", art: "StampAndEnv" },
-  { title: "Keep a few people apart", body: "Mark anyone who shouldn’t draw each other, like partners or housemates.", art: "ElfWave" },
+  { title: "Start a group", body: "Give your group a name. You can add a budget and a date for swapping gifts. We’ll email you your organizer link.", art: "Pencil" },
+  { title: "Share one invite link", body: "Paste it in the group chat. You can choose to approve people before they join.", art: "StampAndEnv" },
+  { title: "Pick pairs to keep apart", body: "If two people shouldn’t draw each other, add them as a pair. This works for partners or housemates.", art: "ElfWave" },
 ];
 
 const RULES = [
-  { title: "Nobody sees the full list", body: "That includes the organizer. If someone disappears, the organizer can look up that one match with a code sent to their email, and the lookup is logged." },
-  { title: "People may still guess", body: "Your person sees your secret alias, not your name. In a small group they might still work it out from your messages or your gift." },
-  { title: "Free, for 3 to 20 people", body: "You don’t sign up, install an app or pay. You get in with the private link we email you." },
-  { title: "Gone after the gifts", body: "Groups and everything in them are deleted automatically 60 days after the exchange." },
+  { title: "Nobody sees the full list", body: "Even the organizer can’t see all the matches. If someone drops out, the organizer can use an emailed code to check that person’s match. We record each lookup." },
+  { title: "People may still guess", body: "Your messages are signed with an alias. In a small group, the person you drew might recognize you from what you write or give them." },
+  { title: "Free, for 3 to 20 people", body: "Open the private link in your email. There’s nothing to install and you don’t need an account." },
+  { title: "When we delete your group", body: "Groups and everything in them are deleted automatically 60 days after the exchange." },
 ];
 
 export default function Home() {
@@ -37,7 +37,7 @@ export default function Home() {
                 Secret Santa <span className="block">starts here.</span>
               </h1>
               <p className="mt-5 max-w-[42ch] text-lg leading-snug text-teal sm:text-xl">
-                Start a group, share one invite link, and the elves draw names. Free, no accounts, for 3 to 20 people.
+                Run a free gift exchange for 3 to 20 people. Share an invite link with your group and draw names when everyone’s in. Nobody needs an account.
               </p>
               <Link href="/new" className={cn(buttonVariants({ variant: "primary", size: "lg" }), "mt-7")}>Start a group</Link>
               <p className="mt-5 max-w-[42ch] text-ink-soft">
@@ -83,7 +83,7 @@ export default function Home() {
                 </h3>
                 <div className="mt-4 grid items-center gap-6 sm:grid-cols-[1fr_auto]">
                   <p className="max-w-[34ch] text-lg leading-relaxed">
-                    Draw now or at a set time. Everyone opens a sealed envelope with their person inside.
+                    Draw names when everyone’s in, or set a time in advance. Each person gets a private envelope with the name they drew.
                   </p>
                   <Image src="/art/OpenFilledEnv.webp" alt="" width={260} height={200} unoptimized className="h-36 w-auto justify-self-center -rotate-3 object-contain sm:h-44 lg:h-40 xl:h-48" />
                 </div>

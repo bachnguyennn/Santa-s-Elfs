@@ -66,8 +66,7 @@ export function RecoverForm({
           <div>
             <p className="font-bold">Check your inbox</p>
             <p className="mt-1 text-sm leading-relaxed">
-              If <strong className="break-all">{sentTo}</strong> is registered, a fresh private link is on its way. It can take a
-              minute or two; check your spam folder too.
+              If <strong className="break-all">{sentTo}</strong> belongs to someone in an exchange, we’ll send a private link there. If it hasn’t arrived in a minute or two, check your spam folder.
             </p>
           </div>
         </div>

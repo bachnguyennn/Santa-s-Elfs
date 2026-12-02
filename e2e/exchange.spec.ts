@@ -52,7 +52,7 @@ test.describe("A: three friends complete a normal exchange", () => {
     await drawViaUi(page, groupId);
 
     // Organizer opens their own card from the draw page.
-    await page.getByRole("link", { name: "Open your own card" }).click();
+    await page.getByRole("link", { name: "Open your own envelope" }).click();
     await page.waitForURL(/\/p\/[0-9a-f-]{36}\/reveal/);
     const orgPid = new URL(page.url()).pathname.split("/")[2];
     const mapping: Record<string, string> = { [organizer.name]: await revealViaUi(page, orgPid) };

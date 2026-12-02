@@ -126,7 +126,7 @@ export function Roster({
           title={`Taking part (${approved.length} of ${capacity})`}
           description={
             drawn
-              ? "You can see who has opened their card. Who drew whom stays secret, even from you."
+              ? "You can see who’s opened their envelope. Their matches stay private."
               : "Everyone here goes into the hat when names are drawn."
           }
         />

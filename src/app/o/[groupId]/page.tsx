@@ -174,7 +174,7 @@ function CreatedBanner({ inviteUrl }: { inviteUrl: string }) {
           <h2 className="flex items-center gap-2 font-display text-2xl leading-tight font-bold tracking-normal text-pine-900">
             Your group is ready
           </h2>
-          <p className="mt-1 text-ink-700">Now invite your people. Send this link to everyone who should take part.</p>
+          <p className="mt-1 text-ink-700">Share this link with the people you’d like to invite.</p>
           <CopyField value={inviteUrl} label="Invite link" className="mt-4" />
           <p className="mt-4 rounded-xl bg-gold-200/60 px-4 py-3 text-sm text-ink-900">
             Your private organizer link was emailed to you — keep it safe; it’s how you get back here.
@@ -230,9 +230,9 @@ function NextStep({ d }: { d: OrganizerDashboardDTO }) {
         </h2>
         <p className="mt-1.5 max-w-[56ch] text-midnight-soft">
           {needed > 0
-            ? `The elves need at least ${MIN_PARTICIPANTS} people taking part before they can draw names.`
+            ? `You can draw names once ${MIN_PARTICIPANTS} people are approved to take part.`
             : blocked
-              ? "With the current rules nobody can be matched fairly. Loosen one exclusion and you’re set."
+              ? "With these exclusions, someone would be left without a match. Review which pairs you’ve ruled out, then try again."
               : d.group.drawMethod === "scheduled" && d.group.drawAt
                 ? `${drawLabel(d.group)}. You can also draw now.`
                 : "Once everyone’s in, draw the names. Everyone gets an email with their private link."}

@@ -93,7 +93,7 @@ export function JoinForm({ inviteCode, requiresApproval, demoMode }: { inviteCod
         <Field
           id="join-email"
           label="Your email"
-          hint="We’ll email you a private link. It’s your key, so keep it to yourself."
+          hint="We’ll email you a link to your page. Anyone with that link can open it, so keep it private."
           error={errors.email}
         >
           {(aria) => (

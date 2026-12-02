@@ -286,7 +286,7 @@ export function CreateGroupWizard({
                 id="organizerParticipates"
                 name="organizerParticipates"
                 label="I’m taking part in the exchange too"
-                description={`You’ll draw a name and get a Santa like everyone else. It uses one of the ${MAX_PARTICIPANTS} places. You still won’t see who has whom.`}
+                description={`You’ll give and receive a gift, and you’ll count as one of the ${MAX_PARTICIPANTS} people in the group. You’ll only see your own match here.`}
                 checked={form.organizerParticipates}
                 onChange={(e) => set("organizerParticipates", e.target.checked)}
               />
@@ -394,7 +394,7 @@ export function CreateGroupWizard({
                 id="requiresApproval"
                 name="requiresApproval"
                 label="I want to approve each person who joins"
-                description="Handy if the invite link might get passed around. Off by default: anyone with the link can join."
+                description="Turn this on to review each request. Otherwise, anyone with the invite link can join."
                 checked={form.requiresApproval}
                 onChange={(e) => set("requiresApproval", e.target.checked)}
               />
@@ -432,7 +432,7 @@ export function CreateGroupWizard({
                 ))}
               </dl>
               <p className="mt-5 text-sm leading-relaxed text-ink-500">
-                After you create the group you’ll get an invite link to share, and your private organizer link by email.
+                You’ll get an invite link to share. We’ll email your private organizer link separately.
               </p>
             </div>
           )}

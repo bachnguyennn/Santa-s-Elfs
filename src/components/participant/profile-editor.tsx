@@ -157,7 +157,7 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6 pb-28">
       <Card>
-        <CardHeader title="About you" description="A few words to help your Santa. Only the person who draws you sees this." />
+        <CardHeader title="About you" description="Tell your Santa a little about yourself. Only the person who draws your name can read this." />
         <div className="space-y-5">
           <Field id="about" label="About me" optional error={errors.about}>
             {(aria) => (
@@ -205,7 +205,7 @@ export function ProfileEditor({ participantId, initial, readOnly = false }: { pa
         />
         {state.wishlist.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-ink-500">
-            No ideas yet. Even one or two make your Santa’s life easier.
+            Your wishlist is empty. What’s something you’d like to unwrap?
           </p>
         ) : (
           <ol className="space-y-4">

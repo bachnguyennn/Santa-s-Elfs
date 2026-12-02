@@ -28,7 +28,7 @@ function closedCopy(g: InvitePreviewDTO): { title: string; body: string } {
     case "full":
       return { title: "This group is full", body: `All ${g.capacity} places are taken. Ask ${g.organizerName} if a place opens up.` };
     case "drawn":
-      return { title: "Names have already been drawn", body: `The elves have done their work for this group, so no one new can join.` };
+      return { title: "Names have already been drawn", body: `This group is closed to new participants.` };
     default:
       return { title: "This exchange has finished", body: "This group has wrapped up and is no longer taking anyone new." };
   }
@@ -87,7 +87,7 @@ export default async function InvitePage({ params }: PageProps<"/j/[code]">) {
                     <h2 className="font-display text-[1.9rem] leading-tight font-bold text-oxblood">Join the exchange</h2>
                     <p className="mt-2 mb-6 leading-relaxed text-ink-700">
                       {group.requiresApproval
-                        ? `${group.organizerName} approves each person, so you’ll wait for a yes before you’re in. No account or password needed.`
+                        ? `${group.organizerName} reviews each request to join. We’ll email you if you’re approved. You don’t need an account.`
                         : "Add your name and email and you’re in. No account or password needed."}
                     </p>
                     <JoinForm inviteCode={group.inviteCode} requiresApproval={group.requiresApproval} demoMode={demoMode} />

@@ -20,7 +20,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
         </>
       }
     >
-      <p>Something went wrong on our side. Give it another try; if it keeps happening, come back in a little while.</p>
+      <p>Please try again. If the page still won’t load, come back in a few minutes.</p>
       {digest && <p className="mt-3 text-sm text-ink-500">Reference: {digest}</p>}
     </StatusPage>
   );

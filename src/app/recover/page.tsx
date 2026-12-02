@@ -23,7 +23,7 @@ export default async function RecoverPage() {
         <PostalBanner illustration="FlatStampedEnv">
           <div>
             <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] leading-[0.95] font-bold">Recover your private link</h1>
-            <p className="mt-2 max-w-[44ch] text-lg text-teal">The Post Office emails a fresh link for every group you’re in, organizing or taking part.</p>
+            <p className="mt-2 max-w-[44ch] text-lg text-teal">We’ll email you a new link for each group you’ve joined or organized.</p>
           </div>
         </PostalBanner>
         <div className="mx-auto w-full max-w-xl px-4 pt-8 sm:px-8 sm:pt-10">

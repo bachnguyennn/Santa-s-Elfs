@@ -128,7 +128,7 @@ export function Envelope({
       </div>
 
       <div className="mt-5 flex min-h-11 flex-col items-center gap-3 text-center">
-        {sealed && !error && <p className="text-[0.9375rem] text-ink-700">Open it somewhere nobody’s peeking.</p>}
+        {sealed && !error && <p className="text-[0.9375rem] text-ink-700">Your match will appear on this screen.</p>}
         {animating && (
           <button
             ref={skipRef}
@@ -141,7 +141,7 @@ export function Envelope({
         )}
         {slow && (
           <p className="inline-flex items-center gap-2 text-[0.9375rem] text-ink-700">
-            <Spinner className="size-4" /> The elves are fetching your letter…
+            <Spinner className="size-4" /> Opening your letter…
           </p>
         )}
         {phase === "open" && (

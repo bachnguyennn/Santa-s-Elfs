@@ -73,7 +73,7 @@ export function DrawPanel({
           </h2>
           <p className="mt-2 text-ink-700">
             {justDrew
-              ? "The elves matched everyone fairly. Nobody, you included, can see the full list."
+              ? "Everyone in the draw has a match. Even as the organizer, you can’t see the full list."
               : drawnLabel
                 ? `The elves drew names on ${drawnLabel}.`
                 : "Names were drawn for this group."}
@@ -82,14 +82,14 @@ export function DrawPanel({
         <div className="mx-auto mt-8 max-w-md text-left text-pine-200">
           <h3 className="font-display text-lg font-bold text-cream-50">What happens now</h3>
           <ul className="mt-3 flex flex-col gap-3">
-            <NextItem>Everyone gets an email with their private link and opens a Christmas card showing who they’re buying for.</NextItem>
+            <NextItem>Each person in the draw gets an email with a link to their envelope.</NextItem>
             <NextItem>The group is locked: nobody can join, leave or change the rules.</NextItem>
-            <NextItem>On the overview you can see who has opened their card and resend anyone’s link.</NextItem>
+            <NextItem>On the overview you can see who has opened their envelope and resend anyone’s link.</NextItem>
           </ul>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             {organizerParticipantId && (
               <Button asChild variant="light" className="w-full sm:w-auto">
-                <Link href={`/p/${organizerParticipantId}/reveal`}>Open your own card</Link>
+                <Link href={`/p/${organizerParticipantId}/reveal`}>Open your own envelope</Link>
               </Button>
             )}
             <Button asChild variant={organizerParticipantId ? "ghost" : "light"} className={cn("w-full sm:w-auto", organizerParticipantId && "text-cream-50 hover:bg-pine-800")}>
@@ -182,7 +182,7 @@ export function DrawPanel({
               </Button>
             }
             title="Draw names now?"
-            description="This can’t be undone. Everyone gets an email with a private link, and the group stops changing."
+            description="Once you draw names, you can’t change the matches or add people. Each person in the draw gets a private link by email."
             cancelLabel="Not yet"
             actionLabel="Yes, draw names"
             actionVariant="festive"

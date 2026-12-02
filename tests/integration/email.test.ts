@@ -76,7 +76,7 @@ describe("email worker (simulate mode)", () => {
       }
       expect(part).not.toContain("Alias");
     }
-    expect(mail.html).toContain("Open my Christmas card");
+    expect(mail.html).toContain("Open my envelope");
     expect(mail.text).toContain("The elves have finished drawing names!");
     expect(mail.text).toContain("This link opens your private page");
     const token = mail.text.match(/https:\/\/santa\.test\/a\/([A-Za-z0-9_-]+)/)![1];

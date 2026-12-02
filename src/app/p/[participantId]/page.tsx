@@ -177,13 +177,13 @@ function StatusNote({ home, recipientName }: { home: ParticipantHomeDTO; recipie
   } else if (me.status === "pending") {
     text = `Waiting for ${group.organizerName} to approve you. We’ll email you as soon as they do. You can already fill in your wishlist.`;
   } else if (group.status === "closed") {
-    text = "This exchange has wrapped up. Hope the gifts were a hit!";
+    text = "This exchange has ended.";
   } else if (group.status === "open") {
     text = `You’re on the list. ${describeDrawing(group)} You’ll get an email.`;
   } else if (assignment.state === "none") {
     text = `Names have been drawn, but you weren’t part of this drawing. If you think that’s wrong, ask ${group.organizerName}.`;
   } else if (assignment.state === "ready") {
-    text = "The names are drawn. Your envelope is waiting in the Workshop. Open it somewhere nobody’s peeking.";
+    text = "Your envelope is ready. Open it to see who you’re buying for.";
   } else {
     text = recipientName
       ? `You’re the Secret Santa for ${recipientName}. Read your letter again any time in the Workshop.`
@@ -197,17 +197,17 @@ function BeforeTheDraw({ home, base }: { home: ParticipantHomeDTO; base: string 
   const aboutDone = Boolean(profile.about || profile.interests.length);
   const wishDone = profile.wishlist.length > 0;
   const items = [
-    { done: true, title: "Join the exchange", body: "Done. You’re on the list." },
+    { done: true, title: "Join the exchange", body: "You’re on the list." },
     {
       done: aboutDone,
       title: "Tell your Santa about you",
-      body: aboutDone ? "Done. You can change it any time." : "A sentence and a few interests go a long way.",
+      body: aboutDone ? "You can still edit your profile." : "What do you like to do in your spare time?",
       href: `${base}/profile`,
     },
     {
       done: wishDone,
       title: "Add a few gift ideas",
-      body: wishDone ? `${profile.wishlist.length} on your wishlist.` : "Links welcome. Your Santa will thank you.",
+      body: wishDone ? `${profile.wishlist.length} on your wishlist.` : "Add something you’d like to receive. You can include a link.",
       href: `${base}/profile`,
     },
     { done: false, title: "Wait for the elves", body: describeDrawing(group) + " You’ll get an email." },
