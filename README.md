@@ -1,62 +1,62 @@
 # SantaElf
 
-SantaElf is a free Secret Santa web app for groups of 3 to 20 people. The organizer shares an invite link, and the elves draw names. Each person opens a Christmas card to see their recipient and can chat with their own Santa under a secret Christmas alias. Access is through private links sent by email.
+SantaElf is a free web app for running Secret Santa with 3 to 20 people. The organizer sends out an invite link and the elves draw names. Everyone opens a Christmas card that tells them who their recipient is, and they can chat with their own Santa, who writes under a secret Christmas alias. Nobody logs in: access comes from private links sent by email.
 
 ## Features
 
-- **Groups of 3–20** with budget, currency, signup deadline, exchange date and timezone.
-- **No accounts:** people join with a name and email and get a private link (capability token) instead of a password. Lost links can be re-sent to the registered address.
-- **Optional organizer approval** for join requests; capacity is enforced in the database, even under simultaneous joins.
-- **Santa profiles & wishlists:** about me, interests, gift ideas with product links, things I don't want, notes.
-- **Exclusions** ("these two shouldn't draw each other", or one-way), with feasibility checking before the draw.
-- **Manual or scheduled drawing** through one atomic, idempotent drawing service. Membership locks after the draw.
-- **Unique Christmas aliases** (Rudolph, Dasher, … Northstar) assigned securely per group.
-- **Animated Christmas-card reveal** (skippable, reduced-motion aware) that never redraws.
-- **Anonymous messaging** between each Santa and their recipient, with mute and report.
-- **Audited emergency reveal** of one participant's assignment, protected by an emailed one-time code.
-- **Email notifications** via Resend or Gmail with a durable queue and retries. Resend also provides duplicate-delivery protection. Emails can be simulated locally.
-- **Privacy by default:** hashed tokens, strict response DTOs, no-referrer/no-index private pages, privacy-preserving audit log, automatic data deletion after the exchange. See [SECURITY.md](SECURITY.md).
+- **Groups of 3–20**, each with a budget, currency, signup deadline, exchange date and timezone.
+- **No accounts:** to join, people enter a name and email. Instead of a password they get a private link (a capability token). If they lose it, it can be re-sent to the address they registered.
+- **Optional organizer approval** of join requests. The database enforces capacity, even when several people join at the same moment.
+- **Santa profiles & wishlists:** about me, interests, gift ideas with product links, things I don't want, and notes.
+- **Exclusions**, either mutual ("these two shouldn't draw each other") or one-way. The app checks that a draw is still possible before running it.
+- **Manual or scheduled drawing**, both going through a single atomic, idempotent drawing service. Once names are drawn, membership is locked.
+- **Unique Christmas aliases** (Rudolph, Dasher, … Northstar), assigned securely within each group.
+- **Animated Christmas-card reveal.** It can be skipped, it respects reduced motion, and it never redraws.
+- **Anonymous messaging** between each Santa and their recipient, with options to mute and report.
+- **Audited emergency reveal** of a single participant's assignment, guarded by a one-time code sent by email.
+- **Email notifications** through Resend or Gmail, backed by a durable queue with retries. Resend adds protection against duplicate delivery. Locally, emails can be simulated.
+- **Privacy by default:** tokens are hashed, responses use strict DTOs, private pages are no-referrer and no-index, the audit log preserves privacy, and data is deleted automatically after the exchange. Details are in [SECURITY.md](SECURITY.md).
 
 ## Tech stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Radix primitives · Lucide icons · Zod · PostgreSQL (Supabase in production, [PGlite](https://pglite.dev) locally) · React Email + Resend or Gmail · Vitest · Playwright.
 
-One Next.js app; Postgres is also the job queue and rate limiter. See [ARCHITECTURE.md](ARCHITECTURE.md), [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
+It's a single Next.js app, and Postgres doubles as the job queue and the rate limiter. For more, read [ARCHITECTURE.md](ARCHITECTURE.md), [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
 
 ## Run it locally (demo mode, no accounts or keys needed)
 
-Requirements: Node.js 20.9+ (22 recommended).
+You need Node.js 20.9 or newer (22 is recommended).
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. With no environment variables set, SantaElf runs in **local demo mode**:
+Then go to http://localhost:3000. If no environment variables are set, SantaElf starts in **local demo mode**:
 
-- Data lives in an embedded Postgres (PGlite) under `.data/pglite` — delete that folder to reset.
-- **Emails are simulated.** Every email (including private links and emergency codes) appears at **http://localhost:3000/dev/outbox**. The outbox page is disabled whenever real email is configured, and in production builds (`next start`, deployments) unless `ENABLE_DEV_OUTBOX=true` — so a deployment that forgot `RESEND_API_KEY` doesn't publish everyone's private links.
-- Scheduled drawings run when the cron endpoint is called: `curl http://localhost:3000/api/cron/tick` (allowed without a secret only outside production).
+- The data is kept in an embedded Postgres (PGlite) in `.data/pglite`. Delete that folder to start fresh.
+- **Emails are simulated.** You'll find every one of them, private links and emergency codes included, at **http://localhost:3000/dev/outbox**. The outbox page switches off as soon as real email is configured. It's also off in production builds (`next start` and deployments) unless `ENABLE_DEV_OUTBOX=true` is set, so a deployment missing `RESEND_API_KEY` won't publish everyone's private links.
+- Scheduled drawings run whenever the cron endpoint is hit: `curl http://localhost:3000/api/cron/tick`. Outside production, this works without a secret.
 
-Tip: to try several participants on one machine, use separate browser profiles or private windows — each private link sets a cookie for that participant.
+Tip: each private link sets a cookie for its participant, so to play several participants on one machine, use private windows or separate browser profiles.
 
 ## Configuration
 
-Copy `.env.example` to `.env.local` and fill in what you need:
+Copy `.env.example` to `.env.local` and set the values you need:
 
 | Variable | Purpose |
 |---|---|
-| `APP_URL` | Public base URL used in emailed links, e.g. `https://santaelf.example.com` |
-| `DATABASE_URL` | Postgres connection string. Empty → local PGlite. **Required when deployed.** |
-| `RESEND_API_KEY` | Enables Resend when `EMAIL_MODE` is unset. Not needed for Gmail. |
-| `EMAIL_FROM` | Resend sender, e.g. `SantaElf <santa@yourdomain.com>` (domain must be verified). Gmail always uses `GMAIL_USER`. |
-| `EMAIL_MODE` | `simulate`, `resend` or `gmail`. Explicit real providers fail instead of silently simulating when credentials are missing. |
-| `GMAIL_USER` | Gmail address used to send all app emails. |
-| `GMAIL_APP_PASSWORD` | Google App Password for that mailbox. Never use your normal Google password. |
-| `EMAIL_DAILY_LIMIT` | Daily send cap (default 100, matching Resend's free tier) |
+| `APP_URL` | The public base URL that emailed links point to, e.g. `https://santaelf.example.com` |
+| `DATABASE_URL` | Postgres connection string. Leave it empty to use local PGlite. **Required for a deployment.** |
+| `RESEND_API_KEY` | Turns on Resend when `EMAIL_MODE` isn't set. Gmail doesn't need it. |
+| `EMAIL_FROM` | The Resend sender, e.g. `SantaElf <santa@yourdomain.com>` (the domain has to be verified). Gmail always sends as `GMAIL_USER`. |
+| `EMAIL_MODE` | `simulate`, `resend` or `gmail`. If you name a real provider and its credentials are missing, sending fails rather than quietly falling back to simulation. |
+| `GMAIL_USER` | The Gmail address that sends every app email. |
+| `GMAIL_APP_PASSWORD` | A Google App Password for that mailbox. Don't ever use your regular Google password here. |
+| `EMAIL_DAILY_LIMIT` | Cap on emails sent per day (default 100, the same as Resend's free tier) |
 | `CRON_SECRET` | Bearer secret for `GET /api/cron/tick` (`openssl rand -hex 32`) |
-| `TRUSTED_IP_HEADER` | Header with the real client IP for per-IP rate limits. Must be one your platform/proxy **overwrites** (clients can forge anything else, e.g. `X-Forwarded-For`). Default: `x-real-ip` on Vercel; elsewhere unset, so all clients share one rate-limit bucket. `none` disables it. |
-| `ENABLE_DEV_OUTBOX` | `true` exposes `/dev/outbox` in a production build (E2E only). Never on a real deployment. |
+| `TRUSTED_IP_HEADER` | The header that holds the client's real IP, used for per-IP rate limits. It has to be one your platform or proxy **overwrites**; clients can forge any other header, `X-Forwarded-For` included. Defaults to `x-real-ip` on Vercel and is unset elsewhere, which puts every client in one shared rate-limit bucket. Set it to `none` to turn it off. |
+| `ENABLE_DEV_OUTBOX` | `true` makes `/dev/outbox` available in a production build (for E2E only). Never set it on a real deployment. |
 
 ## Tests
 
@@ -68,7 +68,7 @@ npm run build
 npm run test:e2e     # Playwright end-to-end (builds must exist: run `npm run build` first)
 ```
 
-Integration tests run against a real migrated database. To run them against a real Postgres server (CI does this, which also exercises real row locking under concurrency):
+The integration tests use a real, migrated database. You can also point them at an actual Postgres server, which is what CI does; that also exercises real row locking under concurrency:
 
 ```bash
 TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
@@ -76,42 +76,42 @@ TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
 
 ## Automated deployment checks
 
-`npm run verify` runs typecheck, lint, unit/integration tests, a production build and the full Playwright suite. Install Chromium once with `npx playwright install chromium`. The existing **CI** GitHub workflow runs these checks on pushes to `main` and pull requests, including a separate real-Postgres test run. You can also start CI from **Actions → CI → Run workflow**.
+`npm run verify` covers typecheck, lint, the unit and integration tests, a production build and the full Playwright suite. Before the first run, install Chromium with `npx playwright install chromium`. The **CI** GitHub workflow already in the repo runs the same checks on pull requests and on pushes to `main`, plus a separate test run against real Postgres. To start CI by hand, go to **Actions → CI → Run workflow**.
 
-The **Deployment check** workflow runs read-only checks after GitHub receives a successful Production deployment event. Set the repository secret `SANTAELF_URL` to your stable website URL, such as `https://santa-s-elfs.vercel.app`. It checks public pages, security headers, the disabled development outbox, cron authentication, a database-backed invite lookup and rejection of anonymous private-API requests. It does not send emails or create groups. If your hosting integration does not emit deployment events, use **Actions → Deployment check → Run workflow**.
+When GitHub gets a successful Production deployment event, the **Deployment check** workflow runs a set of read-only checks. Put your stable site URL in the repository secret `SANTAELF_URL`, for example `https://santa-s-elfs.vercel.app`. The workflow checks the public pages, the security headers, that the development outbox is off, cron authentication, an invite lookup that hits the database, and that the private API turns away anonymous requests. It doesn't send email or create groups. If your hosting integration doesn't emit deployment events, start it from **Actions → Deployment check → Run workflow**.
 
-Run the same read-only check locally:
+To run that read-only check from your machine:
 
 ```bash
 SANTAELF_URL=https://santa-s-elfs.vercel.app npm run test:deployment
 ```
 
-For the Resend-specific delivery rehearsal, add two more **GitHub repository secrets**:
+There's also a delivery rehearsal specific to Resend. It needs two more **GitHub repository secrets**:
 
 | Secret | Value |
 |---|---|
-| `SANTAELF_TEST_EMAILS` | Three distinct, comma-separated email addresses you control. Use dedicated test inboxes or aliases. |
-| `SANTAELF_RESEND_READ_KEY` | A Resend API key with permission to list and retrieve sent emails for the same Resend team as the app. A sending-only key is insufficient. |
+| `SANTAELF_TEST_EMAILS` | Three different email addresses you control, separated by commas. Dedicated test inboxes or aliases work best. |
+| `SANTAELF_RESEND_READ_KEY` | A Resend API key belonging to the app's Resend team that is allowed to list and retrieve sent emails. A key that can only send won't do. |
 
-Select **Actions → Deployment check → Run workflow** and enable **rehearsal**. This is manual because it creates a temporary group and sends real email. It checks three participants, wishlist persistence, organizer access from an emailed link, an actual scheduled draw, assignment emails and private links, stable reveals, anonymous messages and replies, role isolation, and access recovery. It never calls cron itself, so a passing draw verifies the configured scheduler. Allow up to 20 minutes for the draw, plus email delivery time. Keep the existing scheduler enabled with its `SANTAELF_URL` and `CRON_SECRET` secrets.
+To run it, open **Actions → Deployment check → Run workflow** and turn on **rehearsal**. It's manual because it creates a temporary group and sends real email. It covers three participants, wishlist persistence, organizer access through an emailed link, a real scheduled draw, assignment emails and private links, stable reveals, anonymous messages and replies, role isolation, and access recovery. The rehearsal never calls cron on its own, so if the draw passes, your configured scheduler is working. Give the draw up to 20 minutes, plus however long email delivery takes. Leave the existing scheduler on, with its `SANTAELF_URL` and `CRON_SECRET` secrets.
 
-This delivery rehearsal requires Resend; it cannot inspect Gmail delivery. For Gmail, use the read-only deployment check and verify emailed links through the website and test inboxes. The rehearsal checks Resend's delivery event, which means acceptance by the recipient mail server. It cannot establish inbox-versus-spam placement; inspect the three inboxes separately. It uses the HTTP API and rendered page responses; the existing Playwright suite covers browser interactions. Successful writes exercise the deployed database schema but do not certify backups, capacity or every migration.
+The rehearsal only works with Resend, since it has no way to inspect Gmail delivery. With Gmail, run the read-only deployment check instead, then confirm the emailed links through the website and your test inboxes. What the rehearsal checks is Resend's delivery event, meaning the recipient's mail server accepted the message. It can't tell whether a message landed in the inbox or in spam, so look at the three inboxes yourself. It talks to the HTTP API and reads rendered page responses; browser interactions are covered by the Playwright suite. Successful writes prove the deployed database schema works, but they don't vouch for backups, capacity or every migration.
 
-For a local rehearsal, put those three variables in a git-ignored `.env.deployment.local`, then run:
+To rehearse locally, put those three variables in `.env.deployment.local` (git ignores it) and run:
 
 ```bash
 node --env-file=.env.deployment.local --import tsx scripts/check-deployment.ts rehearsal
 ```
 
-The rehearsal prints fixed progress messages without identities, assignments, tokens, message bodies or HTTP dumps. It deletes its own group on success and on ordinary failures, retrying deletion three times. If the process is forcibly killed or cleanup fails, use the organizer email for the group named **Deployment check** to delete it before rerunning. Delivered emails remain in the test inboxes and provider records. Each rehearsal normally sends about 11 emails and uses normal rate limits; rerunning consumes additional email quota. Avoid running it alongside a real exchange near the daily cap.
+While it runs, the rehearsal prints fixed progress messages with no identities, assignments, tokens, message bodies or HTTP dumps. Whether it succeeds or hits an ordinary failure, it deletes the group it made, retrying the delete three times. If the process gets killed or the cleanup fails, delete the group named **Deployment check** yourself, using its organizer email, before you run it again. The emails it delivered stay in the test inboxes and in the provider's records. A rehearsal usually sends around 11 emails and is subject to the normal rate limits, and each rerun uses more of your email quota. Don't run it at the same time as a real exchange that's close to the daily cap.
 
 ## Sending through Gmail without a custom domain
 
-Gmail mode sends from an existing Gmail mailbox using Nodemailer over TLS (`smtp.gmail.com:465`). It does not require Resend or a custom domain.
+In Gmail mode, the app sends from a Gmail mailbox you already have, using Nodemailer over TLS (`smtp.gmail.com:465`). You don't need Resend or a custom domain.
 
-1. Enable [2-Step Verification](https://myaccount.google.com/security) on the Google account you want SantaElf to send from.
-2. Create a Google [App Password](https://myaccount.google.com/apppasswords), named SantaElf. Use that password for the app, never your normal Google login password. Google may not offer App Passwords for some managed accounts or security configurations; see [Google's requirements](https://support.google.com/mail/answer/185833).
-3. In **Vercel → Settings → Environment Variables**, set these for **Production**:
+1. On the Google account SantaElf should send from, turn on [2-Step Verification](https://myaccount.google.com/security).
+2. Create a Google [App Password](https://myaccount.google.com/apppasswords) and name it SantaElf. Give the app that password, never your usual Google login password. Some managed accounts and security setups don't offer App Passwords; [Google's requirements](https://support.google.com/mail/answer/185833) explain when.
+3. Under **Vercel → Settings → Environment Variables**, add these for **Production**:
 
    ```text
    EMAIL_MODE=gmail
@@ -120,20 +120,20 @@ Gmail mode sends from an existing Gmail mailbox using Nodemailer over TLS (`smtp
    EMAIL_DAILY_LIMIT=100
    ```
 
-4. Save and redeploy. `EMAIL_MODE=gmail` takes precedence over an old `RESEND_API_KEY`. Gmail mode ignores `EMAIL_FROM` and uses `SantaElf <GMAIL_USER>`, so an old Resend sender cannot interfere. Set the same variables in `.env.local` to test locally.
-5. Request one new private link and check its inbox and spam folder. Pending jobs use the new provider on their next retry. Jobs already marked failed need a new resend or recovery request.
+4. Save, then redeploy. `EMAIL_MODE=gmail` wins over any leftover `RESEND_API_KEY`. Gmail mode also ignores `EMAIL_FROM` and sends as `SantaElf <GMAIL_USER>`, so an old Resend sender can't get in the way. To try it locally, put the same variables in `.env.local`.
+5. Ask for one new private link, then look for it in the inbox and the spam folder. Jobs still pending switch to the new provider on their next retry. Jobs already marked failed need a fresh resend or recovery request.
 
-All app messages come from this mailbox, so recipients will see its address. A dedicated SantaElf Gmail account keeps it separate from personal mail. Replies arrive in that mailbox; use the app's anonymous chat for gift questions. Assignment emails still omit the recipient's name, and notification emails omit message bodies.
+Every app message comes from this mailbox, so recipients will see its address. Using a Gmail account just for SantaElf keeps that apart from your personal mail. Any email replies land in that mailbox; questions about gifts belong in the app's anonymous chat. Assignment emails still leave out the recipient's name, and notification emails still leave out message bodies.
 
-Gmail applies account-wide sending limits and anti-abuse checks. Personal accounts generally have a limit of 500 recipients in a rolling day; ordinary mailbox activity counts too, and sending can be blocked sooner. SantaElf keeps its own default cap of 100 per rolling 24 hours across all groups. Gmail is suitable for a small trial, with less predictable delivery and capacity than a transactional email service. See [Nodemailer's Gmail guide](https://nodemailer.com/guides/using-gmail).
+Gmail enforces sending limits and anti-abuse checks across the whole account. A personal account can usually reach 500 recipients in a rolling day, but regular mailbox use counts toward that, and Gmail may block sending before you get there. SantaElf has its own default cap of 100 emails per rolling 24 hours, shared by all groups. Gmail is fine for a small trial, but delivery and capacity are less predictable than with a transactional email service. [Nodemailer's Gmail guide](https://nodemailer.com/guides/using-gmail) has more.
 
-SMTP does not provide Resend's idempotency guarantee. A connection failure after Gmail accepts an email can cause a duplicate on retry. SantaElf uses a stable, opaque Message-ID for each job, but does not promise Gmail will deduplicate it. Failed sends never redraw assignments.
+Resend's idempotency guarantee doesn't exist over SMTP. If the connection drops after Gmail has accepted an email, the retry can send a duplicate. SantaElf gives every job a stable, opaque Message-ID, but there's no promise Gmail will deduplicate on it. A failed send never redraws assignments.
 
 ## Email & scheduled drawings
 
-- **Email:** create a free [Resend](https://resend.com) account, verify a sending domain, set `RESEND_API_KEY` and `EMAIL_FROM`. Emails are queued in the `email_jobs` table, sent right after each action, and retried with backoff (up to 5 attempts) by the cron tick. Resend uses idempotency keys for duplicate protection within its retention window. Gmail uses SMTP, where retries can duplicate a message.
-- **Cron tick:** `GET /api/cron/tick` with `Authorization: Bearer $CRON_SECRET` runs due scheduled drawings, retries emails and purges expired data. Trigger it every 5–15 minutes with any of:
-  - **GitHub Actions** (included: `.github/workflows/cron.yml`, every 10 minutes). Add repository secrets `SANTAELF_URL` and `CRON_SECRET`.
+- **Email:** sign up for a free [Resend](https://resend.com) account, verify a sending domain, then set `RESEND_API_KEY` and `EMAIL_FROM`. Emails go into the `email_jobs` table and are sent straight after each action. If a send fails, the cron tick retries it with backoff, up to 5 attempts. Resend protects against duplicates with idempotency keys for as long as it retains them. Gmail goes through SMTP, where a retry can send the same message twice.
+- **Cron tick:** `GET /api/cron/tick` with `Authorization: Bearer $CRON_SECRET` runs any scheduled drawings that are due, retries emails and purges expired data. Call it every 5–15 minutes, using any of these:
+  - **GitHub Actions** (already set up in `.github/workflows/cron.yml`, every 10 minutes). Add `SANTAELF_URL` and `CRON_SECRET` as repository secrets.
   - **Supabase pg_cron + pg_net:**
     ```sql
     select cron.schedule('santaelf-tick', '*/10 * * * *', $$
@@ -142,40 +142,40 @@ SMTP does not provide Resend's idempotency guarantee. A connection failure after
         headers := jsonb_build_object('Authorization', 'Bearer YOUR_CRON_SECRET'));
     $$);
     ```
-  - **Vercel Cron** (`vercel.json` includes a once-daily backstop — Hobby plans only allow daily crons).
+  - **Vercel Cron** (`vercel.json` has a once-a-day backstop, because Hobby plans only allow daily crons).
 
 ## Deploying on Vercel
 
-1. **Supabase:** create a project. Copy the *transaction pooler* connection string (port 6543) as `DATABASE_URL`. Apply migrations from your machine:
+1. **Supabase:** create a project, then copy its *transaction pooler* connection string (port 6543) into `DATABASE_URL`. Run the migrations from your machine:
    ```bash
    DATABASE_URL="postgres://..." npm run db:migrate
    ```
-   (RLS is enabled on all tables with no policies — the app talks to Postgres server-side only. Do not expose the database through client SDKs.)
-2. **Email:** configure Gmail using the steps above, or verify a domain in Resend and create an API key.
-3. **Vercel:** import the GitHub repo and set `APP_URL`, `DATABASE_URL` and `CRON_SECRET`. For Gmail, add `EMAIL_MODE=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD`. For Resend, add `RESEND_API_KEY` and `EMAIL_FROM`. Deploy.
-4. **Cron:** add `SANTAELF_URL` and `CRON_SECRET` as GitHub Actions secrets (or use pg_cron) so scheduled drawings happen on time.
+   (Every table has RLS on and no policies, since the app only talks to Postgres from the server. Don't expose the database through client SDKs.)
+2. **Email:** either set up Gmail as described above, or verify a domain in Resend and create an API key.
+3. **Vercel:** import the GitHub repo, then set `APP_URL`, `DATABASE_URL` and `CRON_SECRET`. For Gmail, also add `EMAIL_MODE=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD`; for Resend, add `RESEND_API_KEY` and `EMAIL_FROM`. Then deploy.
+4. **Cron:** so scheduled drawings run on time, add `SANTAELF_URL` and `CRON_SECRET` as GitHub Actions secrets (or use pg_cron instead).
 
 ## Free-tier limitations (verify current limits before launch)
 
-- **Resend free:** about 100 emails/day and 3,000/month, with a per-second rate limit. A 20-person draw sends 20 emails at once; SantaElf paces sends and defers anything over `EMAIL_DAILY_LIMIT` to the next day.
-- **Supabase free:** small database quota and projects pause after a period of inactivity — fine for seasonal use, but the first request after a pause is slow.
-- **Vercel Hobby:** for personal, non-commercial use; cron jobs limited to once per day (hence the GitHub Actions/pg_cron tick).
-- **GitHub Actions schedules** can run late under load and are disabled after 60 days without repository activity.
-- Scheduled drawings happen on the first cron tick after the chosen time, so expect up to ~10 minutes of delay.
+- **Resend free:** roughly 100 emails a day and 3,000 a month, plus a per-second rate limit. A draw for 20 people sends 20 emails in one go; SantaElf spaces them out and holds anything past `EMAIL_DAILY_LIMIT` until the next day.
+- **Supabase free:** the database quota is small, and a project pauses after it's been inactive for a while. That's fine for something used once a season, but the first request after a pause is slow.
+- **Vercel Hobby:** meant for personal, non-commercial use, and cron jobs can run at most once a day (which is why the tick comes from GitHub Actions or pg_cron).
+- **GitHub Actions schedules** may run late when GitHub is busy, and they're turned off after 60 days with no activity in the repository.
+- A scheduled drawing happens on the first cron tick after the time you picked, so allow for a delay of up to about 10 minutes.
 
 ## Project docs
 
-- [PRODUCT.md](PRODUCT.md) — product context and users
-- [DESIGN.md](DESIGN.md) — visual system and UI conventions
-- [ARCHITECTURE.md](ARCHITECTURE.md) — modules, data model, flows
-- [SECURITY.md](SECURITY.md) — threat model, privacy controls, retention
-- [AGENTS.md](AGENTS.md) — contributor & coding-agent guidelines
+- [PRODUCT.md](PRODUCT.md): product context and users
+- [DESIGN.md](DESIGN.md): visual system and UI conventions
+- [ARCHITECTURE.md](ARCHITECTURE.md): modules, data model, flows
+- [SECURITY.md](SECURITY.md): threat model, privacy controls, retention
+- [AGENTS.md](AGENTS.md): guidelines for contributors and coding agents
 
 ## Future improvements
 
-- Optional email verification step for organizers who want stronger identity checks.
-- Wishlist "claimed" markers visible only to the Santa.
-- Multiple languages and right-to-left support.
-- Organizer-configurable avoidance of two-person loops (A↔B).
+- An optional email-verification step, for organizers who want a stronger check on identity.
+- Wishlist "claimed" markers that only the Santa can see.
+- Support for more languages, including right-to-left.
+- A setting that lets organizers avoid two-person loops (A↔B).
 - Calendar (.ics) attachments for the exchange date.
-- Self-serve "reroll before anyone opens" with organizer confirmation.
+- A self-serve "reroll before anyone opens", confirmed by the organizer.

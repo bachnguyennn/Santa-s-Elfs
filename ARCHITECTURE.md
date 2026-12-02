@@ -2,7 +2,7 @@
 
 ## Overview
 
-SantaElf is a single Next.js (App Router) application written in TypeScript, backed by PostgreSQL.
+The whole of SantaElf is one Next.js (App Router) app, written in TypeScript and running on PostgreSQL.
 
 ```
 Browser ──► Next.js pages (server components read via services)
@@ -14,61 +14,61 @@ Cron (GitHub Actions / Supabase pg_cron / Vercel cron) ──► GET /api/cron/t
                                                             └─ retention purge
 ```
 
-Postgres handles the email queue (`email_jobs`), rate limits (`rate_limits`) and locks (`SELECT … FOR UPDATE` on the group row). The app does not need Redis or a separate queue service.
+There is no Redis and no separate queue service. Postgres covers all three jobs: the email queue lives in `email_jobs`, rate limits in `rate_limits`, and locking is a `SELECT … FOR UPDATE` on the group row.
 
 ## Modules
 
 | Path | Responsibility |
 |---|---|
-| `src/lib/contracts.ts` | Zod request schemas, response DTOs, error codes, API route map (client-safe) |
-| `src/lib/time.ts` | Timezone conversion (wall time in group tz ⇄ UTC), formatting |
-| `src/server/db/*` | `Db` interface; PGlite + postgres.js drivers; migration runner |
-| `src/server/tokens.ts` | Capability tokens: generate, hash, issue, resolve, revoke; `authenticate*` |
-| `src/server/auth.ts` | Cookie sessions (`se_p_<participantId>`, `se_o_<groupId>`) → `require*` |
-| `src/server/http.ts` | `api()` route wrapper: same-origin check, JSON errors, no internals leaked |
-| `src/server/rateLimit.ts` | Postgres fixed-window limiter (hashed keys) |
-| `src/server/audit.ts` | Privacy-preserving audit log |
+| `src/lib/contracts.ts` | Zod request schemas, response DTOs, error codes and the API route map (safe to import on the client) |
+| `src/lib/time.ts` | Formatting, plus conversion between UTC and wall-clock time in the group's timezone |
+| `src/server/db/*` | The `Db` interface, the PGlite and postgres.js drivers, and the migration runner |
+| `src/server/tokens.ts` | Capability tokens (generate, hash, issue, resolve, revoke) and the `authenticate*` helpers |
+| `src/server/auth.ts` | Cookie sessions (`se_p_<participantId>`, `se_o_<groupId>`) feeding the `require*` guards |
+| `src/server/http.ts` | The `api()` wrapper for routes: same-origin check, JSON errors, nothing internal leaks out |
+| `src/server/rateLimit.ts` | Fixed-window limiter in Postgres, keyed by hashes |
+| `src/server/audit.ts` | Audit log that keeps participants' privacy intact |
 | `src/server/services/*` | Groups, enrollment, profiles, exclusions, participant/reveal, messaging, emergency |
-| `src/server/draw/*` | Matching engine (pure), alias assignment, `drawGroup` (atomic), scheduled draws |
-| `src/server/email/*` | Queue, worker (retry/backoff/limits), templates (React Email), provider |
-| `src/server/cron.ts`, `src/server/retention.ts` | Cron tick (auth + isolated steps), data retention purge |
-| `src/components/ui/*` | Design-system primitives |
+| `src/server/draw/*` | The pure matching engine, alias assignment, atomic `drawGroup`, and scheduled draws |
+| `src/server/email/*` | Queue, worker (retries, backoff, limits), React Email templates, provider |
+| `src/server/cron.ts`, `src/server/retention.ts` | The cron tick (authenticated, each step isolated) and the retention purge |
+| `src/components/ui/*` | Primitives for the design system |
 
 ## Access model (accountless)
 
-- **Invite code** (`/j/<code>`): public-ish, lets anyone *view the invite and request to join*. Never grants access to private data.
-- **Capability tokens**: 256-bit random, stored as SHA-256 hashes in `access_tokens`, scoped by `kind` (`organizer` | `participant`), `group_id`, `participant_id`; expire after 180 days; revocable.
-- **Private links** `/a/<token>` exchange the token for an httpOnly, SameSite=Lax cookie and redirect to a clean URL (`/o/<groupId>` or `/p/<participantId>`), so tokens don't linger in history, screenshots or Referer headers.
-- On join/create the server sets the cookie directly (the "joining session"). Later access uses the emailed link or recovery, which only ever emails the **registered** address.
-- Entering an existing email at join → `DUPLICATE_EMAIL`; it never grants access to the existing profile.
+- **Invite code** (`/j/<code>`): close to public. Anyone holding it can *look at the invite and ask to join*, and that is all; it never opens private data.
+- **Capability tokens**: 256 random bits each, kept in `access_tokens` only as SHA-256 hashes. Each one is scoped by `kind` (`organizer` | `participant`), `group_id` and `participant_id`, runs out after 180 days, and can be revoked.
+- **Private links** `/a/<token>` trade the token for an httpOnly, SameSite=Lax cookie, then redirect to a clean URL (`/o/<groupId>` or `/p/<participantId>`). That way the token doesn't stay behind in browser history, screenshots or Referer headers.
+- When someone creates or joins a group, the server sets that cookie right away (the "joining session"). After that, getting back in goes through the emailed link or through recovery, and recovery only ever writes to the **registered** address.
+- Joining with an email that's already in the group returns `DUPLICATE_EMAIL`. It never hands over the existing profile.
 
 ## Group lifecycle
 
-`open` → (draw) → `drawn` → (organizer closes) → `closed`; delete at any time (cascade).
-Participant statuses: `pending → approved | rejected`, `approved → removed`, `rejected/removed → approved` (only while open). Enforced by trigger `participants_guard`, which also enforces the 20-approved cap and membership lock, serialized by locking the group row.
+`open` → (draw) → `drawn` → (organizer closes) → `closed`; a group can be deleted at any point (cascade).
+Participant statuses move `pending → approved | rejected`, `approved → removed`, and `rejected/removed → approved` (the last only while the group is open). The `participants_guard` trigger enforces these moves. It also enforces the cap of 20 approved participants and the membership lock, and it serializes by locking the group row.
 
 ## Drawing
 
-`drawGroup(db, groupId, { trigger })` is the only way assignments are created (manual and scheduled):
-1. Transaction; `SELECT … FOR UPDATE` the group. If `drawn` → return `already_drawn` (idempotent).
-2. Load approved participants (≥3) and exclusions.
-3. Matching: feasibility via bipartite perfect-matching; randomized backtracking with matching-based pruning (crypto RNG). Not claimed to be uniformly distributed.
-4. Assign unique aliases from the 20-name pool (crypto shuffle).
-5. Insert assignments, set aliases, set `status='drawn'`, queue `assignment_ready` emails (dedupe key per participant), audit. Commit.
-Email failures never touch assignments. Scheduled failures set `draw_error` and email the organizer once.
+Assignments come from one place only, `drawGroup(db, groupId, { trigger })`, whether the draw is manual or scheduled:
+1. Open a transaction and `SELECT … FOR UPDATE` the group. A group that's already `drawn` returns `already_drawn` (idempotent).
+2. Load the approved participants (at least 3) and the exclusions.
+3. Match. Feasibility comes from bipartite perfect matching; the draw itself is randomized backtracking (crypto RNG), pruned using the matching. We don't claim the result is uniformly distributed.
+4. Hand out unique aliases from the pool of 20 names (crypto shuffle).
+5. Insert the assignments, set the aliases, set `status='drawn'`, queue the `assignment_ready` emails (one dedupe key per participant), write the audit entry, and commit.
+A failed email never touches the assignments. When a scheduled draw fails, it sets `draw_error` and emails the organizer once.
 
 ## Messaging
 
-A conversation = one assignment (`group_id`, `giver_id`). Messages store `sender_role` (`santa` | `recipient`), never a sender participant id. The recipient's API view of the thread contains only the Santa's alias. Recipients can mute and report.
+Each assignment (`group_id`, `giver_id`) is one conversation. A message records `sender_role` (`santa` | `recipient`) and never the sender's participant id. On the recipient's side, the API's view of the thread holds only the Santa's alias. Recipients can mute the thread or report it.
 
 ## Emergency reveal
 
-Organizer selects one participant → server creates a challenge and emails a 6-digit code to the organizer address (minted at send time) → organizer enters code (10-min expiry, 5 attempts, single use) → server returns that one recipient and writes an audit event (without the recipient).
+The organizer picks one participant. The server opens a challenge and emails a 6-digit code (minted when it's sent) to the organizer's address. The organizer types the code in; it expires after 10 minutes, allows 5 attempts and works once. The server then returns that single recipient and writes an audit event that leaves the recipient out.
 
 ## Email
 
-`enqueueEmail()` inside the same transaction as the state change. Worker claims jobs with `FOR UPDATE SKIP LOCKED`, mints access links at send time, sends via Resend REST API or Gmail SMTP (or writes to `dev_outbox` in simulate mode), retries with exponential backoff (max 5 attempts; Resend `Idempotency-Key` = job id, and a 409 idempotency conflict means an earlier attempt was accepted), and respects a daily cap (`EMAIL_DAILY_LIMIT`) and per-second pacing. Gmail uses TLS on port 465 with a Google App Password and sends from `GMAIL_USER`. SMTP has no delivery-idempotency guarantee: a timeout after acceptance can produce a duplicate on retry, even with a stable Message-ID. Credentials and raw SMTP responses never enter job errors or logs.
+`enqueueEmail()` runs in the same transaction as the state change it belongs to. The worker claims jobs with `FOR UPDATE SKIP LOCKED` and mints access links only at send time. It sends through the Resend REST API or Gmail SMTP, or in simulate mode writes to `dev_outbox`. Failed sends are retried with exponential backoff, up to 5 attempts. For Resend, the job id is the `Idempotency-Key`, and a 409 idempotency conflict means an earlier attempt already went through. The worker also keeps to a daily cap (`EMAIL_DAILY_LIMIT`) and paces sends per second. Gmail goes over TLS on port 465, authenticates with a Google App Password and sends from `GMAIL_USER`. SMTP can't guarantee idempotent delivery: if a timeout hits after the server accepted the message, the retry may produce a duplicate, stable Message-ID or not. Credentials and raw SMTP responses are kept out of job errors and logs.
 
 ## Retention
 
-Groups (and all participant data) are purged automatically 60 days after the exchange date (or 180 days after creation when no date is set). Organizers can delete immediately.
+Each group is purged automatically, with all of its participant data, 60 days after the exchange date, or 180 days after it was created if no date was set. Organizers can delete a group straight away.
