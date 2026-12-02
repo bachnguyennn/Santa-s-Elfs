@@ -93,32 +93,37 @@ export function Envelope({
 
   const sealed = phase === "sealed";
   const animating = phase === "fetching" || phase === "opening";
-  const illustration = phase === "open" ? "OpenEmptyEnv" : phase === "opening" ? "OpenFilledEnv" : "ClosedEnv";
+  const showLetter = letter && (phase === "opening" || phase === "open");
 
   return (
     <div className={cn("relative", className)}>
       <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
       <div className="mx-auto max-w-md text-center">
-        <Image src={`/art/${illustration}.webp`} unoptimized alt="" width={320} height={220} className="mx-auto h-40 w-full object-contain sm:h-48" />
+        {!showLetter && <Image src="/art/ClosedEnv.webp" unoptimized alt="" width={320} height={220} className="mx-auto h-40 w-full object-contain sm:h-48" />}
         {sealed && (
           <>
             <p className="my-3 font-hand text-xl text-oxblood">For {participantName}</p>
             <Button ref={sealRef} type="button" onClick={open}>Open my envelope</Button>
           </>
         )}
-        {phase === "open" && letter && (
-          <div className="mt-3 rounded-md border border-paper-line bg-cream-50 px-5 py-6">
-            <h2 ref={headingRef} tabIndex={-1} className="outline-none">
-              <span className="block text-[0.9375rem] font-bold text-ink-700">You’re the Secret Santa for</span>
-              <span className="mt-1 block font-hand text-[clamp(1.9rem,8vw,2.6rem)] leading-[1.05] font-semibold break-words text-oxblood">
-                {letter.recipientName}
-              </span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-[26ch] border-t border-dashed border-[#c89a6b] pt-3 text-[0.9375rem] leading-snug text-ink-700">
+        {showLetter && (
+          <>
+            <div className="relative isolate mx-auto w-full max-w-80 pb-[min(30%,6rem)]">
+              <Image src="/art/OpenEmptyEnv.webp" unoptimized width={360} height={323} alt="" className="absolute inset-x-0 bottom-0 -z-10 h-auto w-full" />
+              <h2 ref={headingRef} tabIndex={-1} className={cn("relative mx-auto w-[88%] rounded-sm border border-paper-line bg-buttercream px-3 pt-5 pb-[min(30%,6rem)] outline-none", phase === "opening" && "recipient-letter-opening")}>
+                <span className="block text-sm font-bold text-ink-700">You’re the Secret Santa for</span>
+                <span dir="auto" className="mt-1 block font-hand text-3xl leading-tight font-semibold text-oxblood [overflow-wrap:anywhere]">
+                  {letter.recipientName}
+                </span>
+              </h2>
+              {/* Only the front pocket overlaps the insert. The sheet grows upward for longer names. */}
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 aspect-[360/323] bg-[url('/art/OpenEmptyEnv.webp')] bg-contain bg-bottom bg-no-repeat [clip-path:polygon(0_41%,34%_65%,47%_53%,64%_64%,100%_36%,100%_100%,0_100%)]" />
+            </div>
+            <p className="mx-auto mt-4 max-w-[26ch] text-[0.9375rem] leading-snug text-ink-700">
               Your messages to them are signed{" "}
-              <span className="font-hand text-xl font-semibold whitespace-nowrap text-teal">{letter.alias}</span>
+              <span className="font-hand text-xl font-semibold text-teal">{letter.alias}</span>
             </p>
-          </div>
+          </>
         )}
       </div>
 

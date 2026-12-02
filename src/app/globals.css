@@ -235,3 +235,11 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .recipient-letter-opening { animation: recipient-letter-rise 350ms ease-out both; }
+}
+@keyframes recipient-letter-rise {
+  from { transform: translateY(1rem); }
+  to { transform: translateY(0); }
+}

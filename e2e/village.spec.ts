@@ -114,6 +114,17 @@ test.describe("Village journeys", () => {
     await expect(me.page.getByRole("heading", { name: /^You’re the Secret Santa for/ })).toBeFocused();
     expect(requests).toEqual([]);
 
+    const sheet = me.page.getByRole("heading", { name: /^You’re the Secret Santa for/ });
+    const envelope = sheet.locator("..");
+    await expect(envelope.locator('img[src="/art/OpenEmptyEnv.webp"]')).toBeVisible();
+    await expect(me.page.locator('img[src="/art/OpenFilledEnv.webp"]')).toHaveCount(0);
+    for (const width of [375, 768, 1024, 1440]) {
+      await me.page.setViewportSize({ width, height: 900 });
+      const pocket = await envelope.locator("img").boundingBox();
+      const recipient = await sheet.getByText(name, { exact: true }).boundingBox();
+      expect(recipient!.y + recipient!.height).toBeLessThan(pocket!.y + pocket!.height * 0.36);
+    }
+
     // Returning: the letter is already open, with the same name, and the seal is gone.
     await me.page.reload();
     expect(await readRevealedName(me.page)).toBe(name);
